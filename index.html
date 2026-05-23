@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pollo Monedas - Buscador RudyPeluches</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=gg+sans:wght@400;500;600;700;800&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'gg sans', 'Inter', sans-serif;
+        }
+        body {
+            background: #1e1f22;
+            color: #dbdee1;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        /* --- PANTALLA DE CARGA AVANZADA --- */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            background: #111214;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+        .splash-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #splashLogo {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1), top 0.8s cubic-bezier(0.25, 1, 0.5, 1), left 0.8s cubic-bezier(0.25, 1, 0.5, 1), width 0.8s cubic-bezier(0.25, 1, 0.5, 1), height 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            position: absolute;
+        }
+        .spinning { animation: smoothSpin 3s linear infinite; }
+        #splashText {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 170px;
+            letter-spacing: 0.5px;
+            transition: opacity 0.3s ease;
+        }
+        @keyframes smoothSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* --- TOP BAR --- */
+        .topbar {
+            height: 64px;
+            background: #111214;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            border-bottom: 1px solid #1f2023;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .brand-container {
+            display: flex;
+            align-items: center;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+        .brand:hover { background: rgba(255, 255, 255, 0.05); }
+        .logo-placeholder { width: 36px; height: 36px; display: inline-block; }
+        .brand h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f2f3f5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .discord-app-badge {
+            background: #5865f2;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2.5px 6px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+        /* Usuario en Top Bar */
+        .topbar-user {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #2b2d31;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid #1f2023;
+            transition: background 0.2s;
+        }
+        .topbar-user:hover { background: #35373c; }
+        .topbar-user-avatar { width: 24px; height: 24px; border-radius: 50%; background: #5865f2; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: white; }
+        .topbar-user-name { font-size: 14px; font-weight: 600; color: #f2f3f5; }
+        /* --- LAYOUT --- */
+        .container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            overflow: hidden;
+            z-index: 2;
+        }
+        /* --- SIDEBAR --- */
+        .sidebar {
+            background: #2b2d31;
+            padding: 14px;
+            border-right: 1px solid #1f2023;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .nav-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+            color: #949ba4;
+            display: flex;
+            align-items: center;
+        }
+        .nav-item:hover { background: rgba(78, 80, 88, 0.3); color: #dbdee1; }
+        .nav-item.active { background: rgba(78, 80, 88, 0.6); color: #ffffff; }
+        /* --- MAIN CONTENT & PAGES --- */
+        .main {
+            padding: 30px;
+            padding-bottom: 100px;
+            overflow-y: auto;
+            background: #313338;
+            transition: background 0.3s ease;
+        }
+        .page { display: none; animation: fadeEffect 0.3s ease-out forwards; }
+        .page.active { display: block; }
+        /* --- CONFIGURATION STYLE --- */
+        .config-box { background: #2b2d31; border: 1px solid #1f2023; border-radius: 12px; padding: 24px; max-width: 650px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .config-title { color: #ffffff; font-size: 20px; font-weight: 700; margin-bottom: 24px; border-bottom: 1px solid #3f4147; padding-bottom: 12px; }
+        .config-option { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #232428; }
+        .config-option:last-child { border-bottom: none; }
+        .config-info h4 { color: #f2f3f5; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .config-info p { color: #949ba4; font-size: 13px; }
+        .discord-select { background: #1e1f22; color: #dbdee1; border: 1px solid #111214; padding: 10px 14px; border-radius: 6px; font-size: 14px; outline: none; cursor: pointer; min-width: 180px; transition: border-color 0.2s ease; }
+        .discord-select:hover, .discord-select:focus { border-color: #5865f2; }
+        /* --- BARRA DE CAMBIOS SIN GUARDAR --- */
+        .save-notice-bar {
+            position: fixed; bottom: -80px; left: calc(240px + 24px); right: 24px; height: 52px; background: #111214;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); z-index: 100; transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease;
+        }
+        .save-notice-bar.show { bottom: 24px; }
+        .save-notice-bar.alert-danger { background: #da373c !important; }
+        .shake-animation { animation: shakeEffect 0.4s ease-in-out; }
+        @keyframes shakeEffect { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+        .save-notice-text { color: #ffffff; font-size: 14px; font-weight: 600; }
+        .save-notice-actions { display: flex; align-items: center; gap: 12px; }
+        .btn-reset { background: transparent; border: none; color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; padding: 8px 12px; }
+        .btn-reset:hover { text-decoration: underline; }
+        .btn-save { background: #248046; color: #ffffff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s ease; }
+        .btn-save:hover { background: #1a6535; }
+        /* --- CARD GRID STYLE --- */
+        .inicio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 10px; }
+        .inicio-card { background: #2b2d31; border: 1px solid #1f2023; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; }
+        .inicio-card:hover { transform: translateY(-4px); border-color: #5865f2; box-shadow: 0 6px 16px rgba(0,0,0,0.2); background: #35373c; }
+        .inicio-card-img { width: 100%; height: 160px; object-fit: cover; background: #1e1f22; border-bottom: 1px solid #1f2023; }
+        .inicio-card-img.contain-mode { object-fit: contain; padding: 14px; background: #232428; }
+        .inicio-card-content { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+        .inicio-card-title { color: #f2f3f5; font-size: 16px; font-weight: 700; }
+        .inicio-card-desc { color: #b5bac1; font-size: 13px; line-height: 1.4; }
+        /* --- BUSCADOR --- */
+        .search-container { margin-bottom: 25px; position: relative; }
+        .search-input { width: 100%; background: #1e1f22; border: 1px solid #111214; color: #dbdee1; padding: 14px 16px; border-radius: 8px; font-size: 15px; outline: none; transition: border 0.2s ease, box-shadow 0.2s ease; }
+        .search-input:focus { border-color: #5865f2; box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2); }
+        .rudy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+        .rudy-card { background: #2b2d31; border: 1px solid #1f2023; border-radius: 8px; padding: 16px; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 100px; }
+        .rudy-card:hover { background: #35373c; border-color: #5865f2; transform: translateY(-2px); }
+        .rudy-info { display: flex; flex-direction: column; gap: 6px; }
+        .rudy-id-badge { background: #3f4147; color: #f2f3f5; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; align-self: flex-start; }
+        .rudy-title { color: #f2f3f5; font-size: 15px; font-weight: 600; line-height: 1.3; }
+        /* --- SECCIÓN IDEAS --- */
+        .ideas-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .ideas-title { color: #ffffff; font-size: 24px; font-weight: 700; }
+        .post-idea-box { background: #2b2d31; border: 1px solid #1f2023; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+        .post-textarea { width: 100%; background: #1e1f22; border: 1px solid #111214; color: #dbdee1; padding: 12px; border-radius: 8px; font-size: 14px; resize: vertical; min-height: 80px; outline: none; margin-bottom: 12px; }
+        .post-textarea:focus { border-color: #5865f2; }
+        .post-actions { display: flex; justify-content: space-between; align-items: center; }
+        .file-upload-btn { background: #3f4147; color: #f2f3f5; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .file-upload-btn:hover { background: #4e5058; }
+        input[type="file"] { display: none; }
+        .image-preview { max-width: 100px; max-height: 100px; border-radius: 8px; display: none; margin-top: 10px; object-fit: cover; }
+        
+        .feed-container { display: flex; flex-direction: column; gap: 16px; }
+        .idea-card { background: #2b2d31; border: 1px solid #1f2023; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .idea-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2023; padding-bottom: 10px; }
+        .idea-author { display: flex; align-items: center; gap: 8px; color: #f2f3f5; font-weight: 600; font-size: 15px; }
+        .idea-status { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; text-transform: uppercase; }
+        .status-pending { background: #c98c0020; color: #f0b232; border: 1px solid #f0b23250; }
+        .status-approved { background: #23a55920; color: #23a559; border: 1px solid #23a55950; }
+        .status-rejected { background: #da373c20; color: #da373c; border: 1px solid #da373c50; }
+        .idea-content { color: #dbdee1; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+        .idea-image { max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px; object-fit: contain; background: #1e1f22; border: 1px solid #1f2023; }
+        .admin-controls { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1f2023; }
+        .btn-admin { padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; color: white; }
+        .btn-approve { background: #248046; } .btn-approve:hover { background: #1a6535; }
+        .btn-reject { background: #da373c; } .btn-reject:hover { background: #a1282b; }
+        /* --- CRÉDITOS EMBED --- */
+        .discord-embed-container { background: #2b2d31; border-radius: 12px; padding: 20px; max-width: 750px; margin: 0 auto; border: 1px solid #1f2023; }
+        .discord-embed { background: #1e1f22; border-radius: 6px; display: flex; position: relative; padding: 16px; overflow: hidden; border-left: 4px solid #2ecc71; }
+        .discord-embed-content { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+        .discord-embed-title { color: #ffffff; font-size: 16px; font-weight: 700; }
+        .discord-embed-section { display: flex; flex-direction: column; gap: 6px; }
+        .discord-embed-section-title { color: #ffffff; font-size: 14px; font-weight: 700; }
+        .discord-mention { color: #e3e5e8; background: rgba(88, 101, 242, 0.3); border-radius: 3px; padding: 2px 6px; font-weight: 500; font-size: 14px; display: inline-block; width: fit-content; }
+        .discord-mention-list { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        .discord-embed-footer { color: #949ba4; font-size: 12px; margin-top: 4px; }
+        /* --- MODALES --- */
+        .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(2px); }
+        .modal-content { background: #313338; padding: 30px; border-radius: 12px; width: 90%; max-width: 440px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); animation: scaleIn 0.3s ease-out; position: relative; border: 1px solid #1f2023; }
+        
+        .form-input { width: 100%; background: #1e1f22; border: 1px solid #111214; color: #dbdee1; padding: 12px 14px; border-radius: 6px; font-size: 14px; outline: none; margin-top: 10px; transition: border 0.2s; }
+        .form-input:focus { border-color: #5865f2; }
+        .error-msg { color: #da373c; font-size: 12px; margin-top: 6px; display: none; font-weight: 600; }
+        .btn { cursor: pointer; display: inline-block; padding: 12px 24px; background: #5865f2; color: white; border-radius: 4px; font-weight: 600; text-decoration: none; border: none; transition: .2s; font-size: 14px; margin-top: 20px; width: 100%; text-align: center; }
+        .btn:hover { background: #4752c4; }
+        .btn:disabled { background: #3f4147; cursor: not-allowed; color: #949ba4; }
+        .btn-secondary { background: transparent; color: #f2f3f5; border: 1px solid #4e5058; margin-top: 8px; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.05); }
+        
+        .details-desc { color: #b5bac1; font-size: 14px; margin-top: 15px; line-height: 1.5; background: #2b2d31; padding: 16px; border-radius: 8px; border: 1px solid #1f2023; }
+
+        /* --- IDEAS: COMENTARIOS, PERFILES Y BLOQUEOS --- */
+        .idea-meta-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .clickable-user { cursor: pointer; transition: opacity 0.15s ease, transform 0.15s ease; }
+        .clickable-user:hover { opacity: 0.85; transform: translateY(-1px); }
+        .idea-comments { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #1f2023; }
+        .idea-comments-title { color: #ffffff; font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
+        .comment-item { background: #1e1f22; border: 1px solid #111214; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .comment-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .comment-author { display: flex; align-items: center; gap: 8px; color: #f2f3f5; font-size: 13px; font-weight: 600; min-width: 0; }
+        .comment-author span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .comment-text { color: #dbdee1; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+        .comment-footer { color: #949ba4; font-size: 11px; }
+        .comment-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+        .comment-input { width: 100%; background: #1e1f22; border: 1px solid #111214; color: #dbdee1; padding: 10px 12px; border-radius: 8px; font-size: 13px; resize: vertical; min-height: 66px; outline: none; }
+        .comment-input:focus { border-color: #5865f2; }
+        .comment-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .btn-mini { width: auto !important; margin-top: 0 !important; padding: 8px 14px !important; font-size: 13px !important; }
+        .btn-mini-secondary { background: #3f4147 !important; }
+        .btn-mini-secondary:hover { background: #4e5058 !important; }
+        .ban-tag { background: #da373c20; color: #ff8a8f; border: 1px solid #da373c50; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 4px 8px; text-transform: uppercase; }
+        .blocked-overlay { position: fixed; inset: 0; background: rgba(7, 8, 10, 0.95); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .blocked-card { width: 100%; max-width: 520px; background: #2b2d31; border: 1px solid #1f2023; border-radius: 16px; padding: 28px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .blocked-card h2 { color: #ffffff; font-size: 26px; margin-bottom: 10px; }
+        .blocked-card p { color: #b5bac1; line-height: 1.5; margin-bottom: 14px; }
+        .blocked-pill { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; background: #da373c20; border: 1px solid #da373c50; color: #ff8a8f; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; }
+        .ban-form-grid { display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
+        .ban-permanent-row { display: flex; align-items: center; gap: 8px; color: #dbdee1; font-size: 13px; margin-top: 6px; }
+        .ban-permanent-row input { width: 16px; height: 16px; }
+        .small-note { color: #949ba4; font-size: 12px; line-height: 1.4; margin-top: 8px; }
+
+        @keyframes fadeEffect { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    
+        .security-fab {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 1100;
+            width: auto;
+            min-width: 0;
+            padding: 8px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            line-height: 1;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+        }
+        .security-fab:hover { transform: translateY(-1px); }
+
+        .blocked-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+            backdrop-filter: blur(3px);
+        }
+        .blocked-card {
+            background: #313338;
+            border: 1px solid #1f2023;
+            border-radius: 14px;
+            width: min(92vw, 480px);
+            padding: 26px;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+        }
+        .blocked-pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #da373c22;
+            border: 1px solid #da373c55;
+            color: #ff7b7b;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .small-note { color: #949ba4; font-size: 13px; margin-top: 10px; }
+
+        .comment-thread-modal .modal-content {
+            width: min(96vw, 920px);
+            height: min(92vh, 920px);
+            display: flex;
+            flex-direction: column;
+        }
+        .comment-thread-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .comment-thread-header h3 {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .comment-thread-header p {
+            color: #949ba4;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .comment-thread-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #2b2d31;
+            border: 1px solid #1f2023;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .comment-thread-input-area {
+            background: #2b2d31;
+            border: 1px solid #1f2023;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .comment-thread-empty {
+            color: #949ba4;
+            text-align: center;
+            padding: 18px 10px;
+            font-size: 13px;
+        }
+        .idea-actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .idea-actions-row .btn-mini {
+            width: auto;
+            padding: 8px 12px;
+            margin-top: 0;
+        }
+
+    </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script>
+    </head>
+<body>
+    <div id="splashScreen">
+        <div class="splash-wrapper">
+            <img src="https://i.postimg.cc/fy1TRQtD/40-sin-titulo2-20260503125938.png" alt="Logo Monedas" id="splashLogo" class="spinning">
+            <div id="splashText">Cargando...</div>
+        </div>
+    </div>
+    <header class="topbar">
+        <div class="brand-container">
+            <div class="brand" onclick="handleBrandClick()">
+                <div class="logo-placeholder" id="logoDestination"></div>
+                <h1>
+                    Pollo Monedas 
+                    <div id="topbarBadge" class="discord-app-badge">APP</div>
+                </h1>
+            </div>
+        </div>
+        <div class="topbar-user" id="topbarUser" onclick="openTopbarUserAction()">
+            <div class="topbar-user-avatar" id="topbarAvatar">U</div>
+            <span class="topbar-user-name" id="topbarUsername">Usuario</span>
+        </div>
+    </header>
+    <button class="btn security-fab" onclick="openSecurityModal()">Seguridad</button>
+    <div class="container">
+        <aside class="sidebar">
+            <div id="navIni" class="nav-item active" onclick="switchPage('inicioPage', this)" data-translate="navIni">Inicio</div>
+            <div id="navMon" class="nav-item" onclick="switchPage('monedasPage', this)" data-translate="navMon">Monedas</div>
+            <div id="navRdy" class="nav-item" onclick="switchPage('rudyPage', this)" data-translate="navRdy">RudyPeluches</div>
+            <div id="navIde" class="nav-item" onclick="switchPage('ideasPage', this)" data-translate="navIde">Ideas</div>
+            <div id="navCrd" class="nav-item" onclick="switchPage('creditsPage', this)" data-translate="navCrd">Créditos</div>
+            <div id="navCfg" class="nav-item" onclick="switchPage('configPage', this)" data-translate="navCfg">Configuración</div>
+        </aside>
+        <main class="main" id="mainContent">
+            
+            <section id="inicioPage" class="page active">
+                <div class="inicio-grid">
+                    <div class="inicio-card" onclick="openConfirmAuthModal()">
+                        <img class="inicio-card-img" src="https://i.postimg.cc/WbMh1tny/Screenshot-20260517-215432.png" alt="Autorización">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="cardAuthTitle">Autorización</h3>
+                                <p class="inicio-card-desc" data-translate="cardAuthDesc">Autoriza al bot para poder disfrutar de él.</p>
+                            </div>
+                            <button class="btn" style="margin-top: 10px; padding: 8px 16px;" data-translate="btnAuth">Autorizar</button>
+                        </div>
+                    </div>
+                    <div class="inicio-card" onclick="switchPage('monedasPage', document.getElementById('navMon'))">
+                        <img class="inicio-card-img contain-mode" src="https://i.postimg.cc/fy1TRQtD/40-sin-titulo2-20260503125938.png" alt="Monedas">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="cardMonedasTitle">Monedas</h3>
+                                <p class="inicio-card-desc" data-translate="cardMonedasDesc">Administra tu balance global, realiza transferencias y revisa la tabla de posiciones.</p>
+                            </div>
+                            <button class="btn" style="margin-top: 10px; padding: 8px 16px;" data-translate="btnSee">Ir a ver</button>
+                        </div>
+                    </div>
+                    <div class="inicio-card" onclick="switchPage('rudyPage', document.getElementById('navRdy'))">
+                        <img class="inicio-card-img" src="https://i.postimg.cc/XqK44Bbx/5efe763c2ca952a716049b7ed1ec119a-1-1.jpg" alt="RudyPeluches">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="cardRudysTitle">RudyPeluches</h3>
+                                <p class="inicio-card-desc" data-translate="cardRudysDesc">Explora el índice completo y colecciona las 22 variantes únicas disponibles.</p>
+                            </div>
+                            <button class="btn" style="margin-top: 10px; padding: 8px 16px; background: #3f4147;" data-translate="btnSearch">Ir al Buscador</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="monedasPage" class="page">
+                <div class="inicio-grid">
+                    <div class="inicio-card" style="cursor: default;">
+                        <img class="inicio-card-img contain-mode" src="https://i.postimg.cc/bv0T0zp4/Screenshot-20260518-205805.png" alt="Recompensas" style="height: 180px;">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="rewardsTitle">¡Gana Recompensas Increíbles!</h3>
+                                <p class="inicio-card-desc" style="margin-top: 6px;" data-translate="rewardsDesc">Usa los comandos interactivos del bot dentro de tu servidor de Discord para acumular Pollo Monedas, desbloquear beneficios especiales y conseguir ventajas exclusivas en la comunidad.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inicio-card" style="cursor: default;">
+                        <img class="inicio-card-img contain-mode" src="https://i.postimg.cc/kXKPrbcV/Screenshot-20260519-150251.png" alt="Ser Competitivo" style="height: 180px;">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="competitiveTitle">¡Demuestra tu Espíritu Competitivo!</h3>
+                                <p class="inicio-card-desc" style="margin-top: 6px;" data-translate="competitiveDesc">Lleva la emoción al límite: desafía a otros usuarios respondiendo preguntas a toda velocidad con el comando <code>/trivia</code>, organiza caóticos duelos épicos entre equipos o planea audaces estrategias para robar monedas y dominar el podio del servidor.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inicio-card" style="cursor: default;">
+                        <img class="inicio-card-img contain-mode" src="https://i.postimg.cc/dtf1trPP/Screenshot-20260519-153036.png" alt="Mendigar" style="height: 180px;">
+                        <div class="inicio-card-content">
+                            <div>
+                                <h3 class="inicio-card-title" data-translate="begTitle">¡Solicita Apoyo de la Comunidad!</h3>
+                                <p class="inicio-card-desc" style="margin-top: 6px;" data-translate="begDesc">¿Te has quedado sin fondos en tu balance general? Utiliza de forma estratégica el comando interactivo <code>/mendigar</code> para apelar a la buena voluntad de otros miembros del servidor, recibir donaciones directas y recuperarte económicamente.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="rudyPage" class="page">
+                <div class="search-container">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Buscar RudyPeluche por nombre o ID..." onkeyup="filterRudys()">
+                </div>
+                <div class="rudy-grid" id="rudyContainer"></div>
+            </section>
+            <section id="ideasPage" class="page">
+                <div class="ideas-header">
+                    <h2 class="ideas-title" data-translate="ideasPageTitle">Ideas</h2>
+                </div>
+                
+                <div class="post-idea-box">
+                    <textarea id="ideaInputText" class="post-textarea" placeholder="Escribe tu idea aquí..." data-translate="ideaPlaceholder"></textarea>
+                    
+                    <img id="ideaImgPreview" class="image-preview" src="" alt="Previsualización">
+                    
+                    <div class="post-actions">
+                        <label class="file-upload-btn">
+                            📁 <span data-translate="btnAttachImg">Adjuntar Imagen</span>
+                            <input type="file" id="ideaInputImage" accept="image/*" onchange="previewIdeaImage(event)">
+                        </label>
+                        <button class="btn" style="width: auto; margin-top: 0; padding: 8px 24px;" onclick="publishIdea()" data-translate="btnPublish">Publicar Idea</button>
+                    </div>
+                </div>
+                <div class="feed-container" id="ideasFeedContainer">
+                    </div>
+            </section>
+            <section id="creditsPage" class="page">
+                <div class="discord-embed-container">
+                    <div class="discord-embed">
+                        <div class="discord-embed-content">
+                            <h2 class="discord-embed-title" data-translate="creditsTitle">Créditos</h2>
+                            
+                            <div class="discord-embed-section">
+                                <span class="discord-embed-section-title" data-translate="creditsDevs">Programadores</span>
+                                <span class="discord-mention">@C̸̔͆D̵̓͊Ń̵</span>
+                            </div>
+                            <div class="discord-embed-section">
+                                <span class="discord-embed-section-title" data-translate="creditsArtists">Artistas</span>
+                                <span class="discord-mention">@zs'Sherget-HD</span>
+                            </div>
+                            <div class="discord-embed-section">
+                                <span class="discord-embed-section-title" data-translate="creditsSupporters">Mayores apoyadores/Usadores del bot</span>
+                                <div class="discord-mention-list">
+                                    <span class="discord-mention">@Kiwi Sapper</span>
+                                    <span class="discord-mention">@Brujo</span>
+                                    <span class="discord-mention">@MirtHD</span>
+                                    <span class="discord-mention">@Mr.Meow</span>
+                                    <span class="discord-mention">@RustyYT 🧀</span>
+                                    <span class="discord-mention">@Alex_fenix</span>
+                                    <span class="discord-mention">@🖤☆SXN☆🖤</span>
+                                </div>
+                            </div>
+                            <div class="discord-embed-footer" data-translate="creditsFooter">
+                                Gracias por apoyar el bot :)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="configPage" class="page">
+                <div class="config-box">
+                    <h2 class="config-title" data-translate="cfgTitle">Ajustes del Dashboard</h2>
+                    
+                    <div class="config-option">
+                        <div class="config-info">
+                            <h4 data-translate="cfgThemeTitle">Fondo de Pantalla</h4>
+                            <p data-translate="cfgThemeDesc">Cambia el esquema de color principal de los paneles.</p>
+                        </div>
+                        <select id="bgSelect" class="discord-select" onchange="checkInputsForChanges()">
+                            <option value="default" data-translate="optThemeDefault">Oscuro Clásico (Discord)</option>
+                            <option value="amoled" data-translate="optThemeAmoled">Oscuro Nitrógeno (AMOLED)</option>
+                        </select>
+                    </div>
+                    <div class="config-option">
+                        <div class="config-info">
+                            <h4 data-translate="cfgLangTitle">Idioma del Sistema</h4>
+                            <p data-translate="cfgLangDesc">Selecciona el idioma de la interfaz del bot.</p>
+                        </div>
+                        <select id="langSelect" class="discord-select" onchange="checkInputsForChanges()">
+                            <option value="es">Español</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="saveNoticeBar" class="save-notice-bar">
+        <span class="save-notice-text" id="txtSaveNotice">¡Cuidado! ¡Tienes cambios sin guardar!</span>
+        <div class="save-notice-actions">
+            <button class="btn-reset" onclick="discardConfigChanges()" id="txtResetBtn">Reiniciar</button>
+            <button class="btn-save" onclick="saveConfigChanges()" id="txtSaveBtn">Guardar Cambios</button>
+        </div>
+    </div>
+    <div class="modal" id="rudyDetailsModal" onclick="closeRudyModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                <span id="detailId" class="rudy-id-badge">ID: 0</span>
+                <h3 id="detailName" style="color: white; font-size: 18px;">Nombre</h3>
+            </div>
+            <div id="detailDesc" class="details-desc">Descripción</div>
+            <button class="btn" onclick="closeRudyModal(null, true)" data-translate="btnCloseModal">Cerrar</button>
+        </div>
+    </div>
+    <div class="modal" id="ideasWelcomeModal" style="z-index: 1001;">
+        <div class="modal-content" style="text-align: center;">
+            <h2 style="color: white; margin-bottom: 12px; font-size: 22px;">Bienvenido a Ideas 💡</h2>
+            <p style="color: #b5bac1; font-size: 15px; line-height: 1.5; margin-bottom: 20px;">
+                En este lugar puedes publicar tus ideas, mecánicas o sugerencias. Las mejores ideas serán revisadas y aprobadas por los creadores para luego ser agregadas oficialmente al bot. ¡Ayúdanos a mejorar!
+            </p>
+            <button class="btn" onclick="openIdeasNameModalFromWelcome()" style="margin-top: 0;">Iniciar</button>
+            <button class="btn btn-secondary" onclick="cancelIdeasWelcome()">Volver</button>
+        </div>
+    </div>
+    <div class="modal" id="ideasNameModal" style="z-index: 1002;" onclick="closeIdeasNameModalOutside(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 style="color: white; margin-bottom: 8px; font-size: 18px;" id="ideasModalTitle">Ingresa tu nombre y contraseña</h3>
+            <p style="color: #949ba4; font-size: 13px; margin-bottom: 15px;" id="ideasModalDesc">
+                Usa tu nombre exacto y una contraseña de 7 caracteres para entrar o crear tu cuenta.
+            </p>
+            <input type="text" id="ideasNameInput" class="form-input" placeholder="Tu nombre en la comunidad..." maxlength="40" onkeyup="checkNameEnter(event)">
+            <input type="password" id="ideasPasswordInput" class="form-input" placeholder="Contraseña de 7 caracteres" maxlength="7" onkeyup="checkNameEnter(event)">
+            <div id="ideasNameError" class="error-msg">Ese nombre ya está en uso. Elige otro.</div>
+            <div id="ideasPasswordError" class="error-msg">La contraseña debe tener exactamente 7 caracteres.</div>
+            <button class="btn" id="btnSaveIdeasName" onclick="saveIdeasUsername()">Iniciar sesión</button>
+            <button class="btn btn-secondary" id="btnCancelNameModal" onclick="closeIdeasNameModal()">Cancelar</button>
+        </div>
+    </div>
+    <div class="modal" id="ideasAccountModal" style="z-index: 1003;" onclick="closeIdeasAccountModalOutside(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 style="color: white; margin-bottom: 8px; font-size: 18px;">Tu cuenta</h3>
+            <p style="color: #949ba4; font-size: 13px; margin-bottom: 15px;">Toca tu nombre para abrir esta ventana. Desde aquí puedes borrar tu cuenta y desaparecerán tus publicaciones y comentarios.</p>
+            <div class="details-desc" style="margin-top: 0; margin-bottom: 14px; word-break: break-word;">Cuenta activa: <strong id="accountModalUsername"></strong></div>
+            <button class="btn" onclick="deleteCurrentAccount()" style="background:#da373c;">Borrar mi cuenta</button>
+            <button class="btn btn-secondary" onclick="logoutCurrentAccount()">Cerrar sesión</button>
+            <button class="btn btn-secondary" onclick="closeIdeasAccountModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="securityModal" style="z-index: 1004;" onclick="closeSecurityModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 style="color: white; margin-bottom: 8px; font-size: 18px;">Seguridad</h3>
+            <p style="color: #949ba4; font-size: 13px; margin-bottom: 15px;">
+                Ingresa la contraseña secreta para borrar todas las cuentas registradas una sola vez.
+            </p>
+            <input type="password" id="securityPasswordInput" class="form-input" placeholder="Contraseña de seguridad">
+            <div id="securityPasswordError" class="error-msg">Contraseña incorrecta.</div>
+            <button class="btn" onclick="confirmSecurityWipe()">Borrar todas las cuentas</button>
+            <button class="btn btn-secondary" onclick="closeSecurityModal()">Cancelar</button>
+        </div>
+    </div>
+
+
+    <div class="modal comment-thread-modal" id="commentThreadModal" style="z-index: 1005;" onclick="closeCommentThreadModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="comment-thread-header">
+                <div>
+                    <h3 id="commentThreadTitle">Comentarios</h3>
+                    <p id="commentThreadSubtitle">Abre una publicación para chatear en una ventana aparte.</p>
+                </div>
+                <button class="btn btn-secondary" onclick="closeCommentThreadModal()">Cerrar</button>
+            </div>
+            <div id="commentThreadMessages" class="comment-thread-messages"></div>
+            <div class="comment-thread-input-area">
+                <textarea id="commentThreadInput" class="comment-input" placeholder="Escribe un comentario..."></textarea>
+                <div class="comment-actions">
+                    <div class="comment-footer" id="commentThreadFooter"></div>
+                    <button class="btn btn-mini" style="width:auto; margin-top:0;" onclick="sendCommentFromThread()">Enviar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="blockedOverlay" class="blocked-overlay">
+        <div class="blocked-card">
+            <div class="blocked-pill">Fuiste baneado</div>
+            <h2>Tu cuenta está bloqueada</h2>
+            <p id="blockedReasonText">No puedes usar Ideas porque esta cuenta fue baneada.</p>
+            <p id="blockedTimeText" class="small-note"></p>
+            <button class="btn" onclick="attemptReturnFromBlock()" style="margin-top: 8px;">Entendido</button>
+        </div>
+    </div>
+
+    <div class="modal" id="banUserModal" onclick="closeBanUserModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 style="color: white; margin-bottom: 8px; font-size: 18px;">Banear usuario</h3>
+            <p style="color: #949ba4; font-size: 13px; margin-bottom: 14px;">Puedes banear a quien haya publicado o comentado. También se borrarán sus publicaciones y comentarios.</p>
+            <div class="details-desc" style="margin-top: 0; margin-bottom: 12px;">Usuario: <strong id="banTargetName"></strong></div>
+            <textarea id="banReasonInput" class="form-input" style="min-height: 90px; resize: vertical;" placeholder="Motivo del ban..."></textarea>
+            <div class="ban-form-grid" style="margin-top: 10px;">
+                <input type="number" id="banDurationInput" class="form-input" min="1" step="1" value="24" placeholder="Tiempo">
+                <select id="banUnitSelect" class="discord-select" style="min-width: 0; width: 100%;">
+                    <option value="hours">Horas</option>
+                    <option value="days">Días</option>
+                    <option value="minutes">Minutos</option>
+                </select>
+            </div>
+            <label class="ban-permanent-row"><input type="checkbox" id="banPermanentCheck"> Ban permanente</label>
+            <button class="btn" onclick="confirmBanUser()">Confirmar ban</button>
+            <button class="btn btn-secondary" onclick="closeBanUserModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmAuthModal" onclick="closeConfirmAuthModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 20px; text-align: center;">
+                <img src="https://i.postimg.cc/fy1TRQtD/40-sin-titulo2-20260503125938.png" alt="Logo Monedas" style="width: 64px; height: 64px; object-fit: contain;">
+                <div>
+                    <h3 style="color: #ffffff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px;">
+                        Pollo Monedas
+                        <div class="discord-app-badge">APP</div>
+                    </h3>
+                    <p style="color: #b5bac1; font-size: 14px; line-height: 1.5; padding: 0 10px;" data-translate="authModalDesc">
+                        Por favor, autoriza al bot para poder disfrutar de todas sus funciones de economía y colecciones en tu servidor.
+                    </p>
+                    <p style="color: #949ba4; font-size: 13px; line-height: 1.4; padding: 0 10px; margin-top: 10px; font-style: italic;" data-translate="authModalTarget">
+                        Esperamos tener nuestro bot en 100 servidores para obtener el verificado, te agradecería mucho si lo autorizas :)
+                    </p>
+                </div>
+            </div>
+            <div style="background: #2b2d31; border-radius: 6px; padding: 12px; font-size: 12px; color: #949ba4; line-height: 1.4; border: 1px solid #1f2023; text-align: center;" data-translate="authModalRedirect">
+                Serás redirigido de forma externa y segura a la plataforma oficial de Discord.
+            </div>
+            <button class="btn" onclick="executeAuthorization()" data-translate="btnConfirmAuth">Confirmar y Autorizar</button>
+            <button class="btn btn-secondary" onclick="closeConfirmAuthModal()" data-translate="btnCancel">Cancelar</button>
+        </div>
+    </div>
+    <script>
+        // --- FIREBASE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3YEZ4PnyORyg7ywb_fAcujRbCXlpFg",
+            authDomain: "dashboard-monedas.firebaseapp.com",
+            databaseURL: "https://dashboard-monedas-default-rtdb.firebaseio.com",
+            projectId: "dashboard-monedas",
+            storageBucket: "dashboard-monedas.firebasestorage.app",
+            messagingSenderId: "111405181562",
+            appId: "1:111405181562:web:fb7affaae1a3a1936169c3"};
+        let firebaseApp = null;
+        let firebaseDb = null;
+        let namesRef = null;
+        let bansRef = null;
+        let ideasRef = null;
+        let ideasListenerStarted = false;
+        let bansListenerStarted = false;
+        try {
+            firebaseApp = firebase.initializeApp(firebaseConfig);
+            firebaseDb = firebase.database();
+            namesRef = firebaseDb.ref('usernames');
+            bansRef = firebaseDb.ref('bans');
+            ideasRef = firebaseDb.ref('ideas');
+        } catch (firebaseError) {
+            console.warn('Firebase no pudo inicializarse. Se usará almacenamiento local para Ideas.', firebaseError);
+        }
+        let currentPage = 'inicioPage';
+        let hasUnsavedChanges = false;
+        let currentSavedBg = 'default';
+        let currentSavedLang = 'es';
+        let currentIdeaImageBase64 = '';
+
+        // --- FIX BASE: cuentas, bans y utilidades faltantes ---
+        const ADMIN_NAME = 'C̸̔͆D̵̓͊Ń̵';
+        const RESERVED_NAMES_KEY = 'pollo_reserved_names';
+        const BANS_KEY = 'pollo_bans_data';
+        const IDEAS_ACCOUNTS_RESET_KEY = 'pollo_ideas_accounts_reset_v2';
+        let currentBanTargetName = '';
+        let currentBanTargetSource = '';
+
+        function canonicalUserKey(name) {
+            return String(name || '')
+                .normalize('NFKC')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .toLowerCase();
+        }
+
+        function escapeHtml(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function toPrettyDate(ts) {
+            if (!ts) return '';
+            try {
+                return new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+            } catch (_) {
+                return new Date(ts).toLocaleString();
+            }
+        }
+
+        function normalizeComments(comments) {
+            if (!Array.isArray(comments)) return [];
+            return comments
+                .map(comment => ({
+                    ...comment,
+                    id: comment.id || Date.now(),
+                    createdAt: Number(comment.createdAt || comment.id || Date.now())
+                }))
+                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        }
+
+        function getReservedNames() {
+            const raw = JSON.parse(localStorage.getItem(RESERVED_NAMES_KEY) || '[]');
+            const names = Array.isArray(raw) ? raw : [];
+            return [...new Set(names.map(canonicalUserKey))];
+        }
+
+        function saveReservedNames(names) {
+            localStorage.setItem(RESERVED_NAMES_KEY, JSON.stringify([...new Set((names || []).map(canonicalUserKey))]));
+        }
+
+        function reserveLocalName(name) {
+            const key = canonicalUserKey(name);
+            const names = getReservedNames();
+            if (!names.includes(key)) {
+                names.push(key);
+                saveReservedNames(names);
+            }
+        }
+
+        function getBans() {
+            const raw = JSON.parse(localStorage.getItem(BANS_KEY) || '[]');
+            return Array.isArray(raw) ? raw : [];
+        }
+
+        function saveBans(bans) {
+            localStorage.setItem(BANS_KEY, JSON.stringify(Array.isArray(bans) ? bans : []));
+        }
+
+        function cleanupExpiredBans() {
+            const now = Date.now();
+            const active = getBans().filter(ban => !ban.until || ban.until > now);
+            if (active.length !== getBans().length) saveBans(active);
+            return active;
+        }
+
+        function findActiveBan(username) {
+            const key = canonicalUserKey(username);
+            return cleanupExpiredBans().find(ban => canonicalUserKey(ban.username) === key) || null;
+        }
+
+        function isAdminUser() {
+            return currentUserName() === ADMIN_NAME;
+        }
+
+        function isCurrentUserBanned() {
+            const username = currentUserName();
+            return !!(username && findActiveBan(username));
+        }
+
+        function showBlockedState(banRecord) {
+            const overlay = document.getElementById('blockedOverlay');
+            if (!overlay) return;
+            const reasonEl = document.getElementById('blockedReasonText');
+            const timeEl = document.getElementById('blockedTimeText');
+            overlay.style.display = 'flex';
+            if (reasonEl) reasonEl.innerText = banRecord && banRecord.reason ? `Motivo: ${banRecord.reason}` : 'No puedes usar Ideas porque esta cuenta fue baneada.';
+            if (timeEl) {
+                timeEl.innerText = banRecord && banRecord.until ? `Se levantará automáticamente el ${toPrettyDate(banRecord.until)}.` : 'Este ban es permanente.';
+            }
+            const topbarUser = document.getElementById('topbarUser');
+            if (topbarUser) topbarUser.style.display = 'none';
+        }
+
+        function hideBlockedState() {
+            const overlay = document.getElementById('blockedOverlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function refreshCurrentBanState() {
+            const username = currentUserName();
+            if (!username) {
+                hideBlockedState();
+                return;
+            }
+            const ban = findActiveBan(username);
+            if (ban) showBlockedState(ban);
+            else {
+                hideBlockedState();
+                updateTopbarUser();
+            }
+        }
+
+        function ensureCoreReservedNames() {
+            TAKEN_NAMES.forEach(name => reserveLocalName(name));
+        }
+
+        function currentUserName() {
+            return localStorage.getItem('pollo_username') || localStorage.getItem('pollo_current_ideas_user') || '';
+        }
+
+        function userKeyAllowed(name, currentName = '') {
+            const raw = String(name || '');
+            const currentRaw = String(currentName || '');
+            if (!raw) return false;
+            if (raw === currentRaw) return true;
+            const reserved = getReservedNames();
+            if (reserved.includes(canonicalUserKey(raw)) && raw !== currentRaw) return false;
+            const account = getAccounts().find(acc => canonicalUserKey(acc.username) === canonicalUserKey(raw));
+            if (account && canonicalUserKey(account.username) !== canonicalUserKey(currentRaw)) return false;
+            return true;
+        }
+
+        async function remoteNameExists(name) {
+            if (!namesRef) return false;
+            try {
+                const snap = await namesRef.child(canonicalUserKey(name)).once('value');
+                const data = snap.val();
+                return !!(data && data.name);
+            } catch (error) {
+                console.warn('No se pudo validar el nombre en Firebase.', error);
+                return false;
+            }
+        }
+
+        async function reserveNameEverywhere(name) {
+            reserveLocalName(name);
+            if (!namesRef) return;
+            try {
+                await namesRef.child(canonicalUserKey(name)).set({ name, canonical: canonicalUserKey(name), reservedAt: Date.now() });
+            } catch (error) {
+                console.warn('No se pudo reservar el nombre en Firebase.', error);
+            }
+        }
+
+        function getIdeaKey(idea) {
+            return String((idea && (idea.firebaseKey || idea.id)) || '');
+        }
+
+        function sanitizeDomId(value) {
+            return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        function maybeOpenBanUserModal(username, source = '') {
+            if (!isAdminUser()) return;
+            const current = currentUserName();
+            if (!username || canonicalUserKey(username) === canonicalUserKey(current)) return;
+            openBanUserModal(username, source);
+        }
+
+        function openBanUserModal(username, source = '') {
+            currentBanTargetName = username;
+            currentBanTargetSource = source;
+            document.getElementById('banTargetName').innerText = username;
+            document.getElementById('banReasonInput').value = '';
+            document.getElementById('banDurationInput').value = 24;
+            document.getElementById('banUnitSelect').value = 'hours';
+            document.getElementById('banPermanentCheck').checked = false;
+            document.getElementById('banUserModal').style.display = 'flex';
+        }
+
+        function closeBanUserModal(event) {
+            if (event && event.target.id !== 'banUserModal') return;
+            document.getElementById('banUserModal').style.display = 'none';
+            currentBanTargetName = '';
+            currentBanTargetSource = '';
+        }
+
+        function attemptReturnFromBlock() {
+            const ban = findActiveBan(currentUserName());
+            if (!ban) {
+                hideBlockedState();
+                updateTopbarUser();
+            }
+        }
+
+        function enhanceCommentText(text) {
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        function persistIdeaUpdate(idea, patch = {}) {
+            const ideas = getIdeasFromLocal();
+            const idx = ideas.findIndex(item => getIdeaKey(item) === getIdeaKey(idea));
+            if (idx === -1) return null;
+            ideas[idx] = { ...ideas[idx], ...patch, comments: normalizeComments((patch.comments !== undefined && patch.comments !== null ? patch.comments : ideas[idx].comments)) };
+            saveIdeasToLocal(ideas);
+            renderIdeasFeed(ideas);
+            return ideas[idx];
+        }
+
+        async function syncIdeaToFirebase(idea, patch = {}) {
+            if (!ideasRef || !(idea && idea.firebaseKey)) return;
+            try {
+                await ideasRef.child(idea.firebaseKey).update(patch);
+            } catch (error) {
+                console.warn('No se pudo sincronizar el cambio con Firebase.', error);
+            }
+        }
+
+        function resetIdeasAccountsOnce() {
+            if (localStorage.getItem(IDEAS_ACCOUNTS_RESET_KEY) === '1') return;
+            localStorage.removeItem(IDEAS_USERS_KEY);
+            localStorage.removeItem(CURRENT_SESSION_KEY);
+            localStorage.removeItem('pollo_username');
+            localStorage.removeItem(RESERVED_NAMES_KEY);
+            localStorage.removeItem(BANS_KEY);
+            localStorage.setItem(IDEAS_ACCOUNTS_RESET_KEY, '1');
+            if (typeof namesRef !== 'undefined' && namesRef) {
+                try { namesRef.remove(); } catch (error) { console.warn('No se pudo reiniciar el registro de nombres en Firebase.', error); }
+            }
+        }
+        // Nombres que no se pueden usar (Simulación de DB)
+        const TAKEN_NAMES = ['system', 'admin', 'rudy', 'kiwi sapper', 'brujo', 'mirthd', 'mr.meow', 'rustyyt', 'alex_fenix', 'sxn'];
+        const rudysDB = [
+            { id: 1, nombre: 'RudyPeluche', desc: 'El original' },
+            { id: 2, nombre: 'RudyPeluche de bronce', desc: 'Es de bronce, casi nadie lo quiere pero cuando estalló la gran pollo depresion su valor subio mucho' },
+            { id: 3, nombre: 'RudyPeluche de oro', desc: 'Cuesta mucho, actualmente vale demasiadas monedas' },
+            { id: 4, nombre: 'RudyPeluche de diamante', desc: 'Es un Rudy de diamante,bastante codiciado y amado al punto de ser tan raro de encontrar que se pensó que estaba extinto' },
+            { id: 5, nombre: 'RudyPeluche de platino', desc: 'Rudypeluche de platino,se encontró en las profundidades de las cuevas,más valioso que el RudyPeluche de oro pero menos válido que el de diamante' },
+            { id: 6, nombre: 'RudyPeluche de esmeralda', desc: 'Rudypeluche de esmeralda,encontrado junto al de diamante pero es menos valioso que el de diamante,lo puedes encontrar más fácilmente en los montes de Italia u que alguien te lo de' },
+            { id: 7, nombre: 'RudyPeluche de rubí', desc: 'RudypelucheDe Ruby,bastante raro de encontrar,su valor cayo un 18% cuando se dió la gran pollodepresion (los demás minerales no se vieron afectados)' },
+            { id: 8, nombre: 'RudyPeluche de fuego', desc: 'Rudy de fuego,siempre aparecerá cuando haya un incendio,si no hay el se encargara de hacer uno' },
+            { id: 9, nombre: 'RudyPeluche de agua', desc: 'RudypelucheDe agua,la contra parte de el de fuego,apaga incendios, se hay uno lo apaga y es muy querido' },
+            { id: 10, nombre: 'RudyPeluche de tierra', desc: 'RudypelucheDe tierra,se caracteriza porque cuando está enojado causa un terremoto' },
+            { id: 11, nombre: 'RudyPeluche de RudyFachero', desc: 'RudyFacheroPeluche,es demasiado pro,incluso capaz de papearse hackers' },
+            { id: 12, nombre: 'RudyPeluche galáctico', desc: 'RudypelucheDe galaxia,está en la galaxia,controla las galaxias a su poder,si quisiera el podría crear un arma con una galaxia capaz de borrar planetas enteros' },
+            { id: 13, nombre: 'RudyPeluche de CDN', desc: 'El creador de todo' },
+            { id: 14, nombre: 'RudyPeluche radiactivo', desc: 'RudypelucheRadioactivo, Surgió después de que Chernobyl explotara' },
+            { id: 15, nombre: 'RudyPeluche en la feria', desc: 'RudypelucheEnLaFeria,Viendo puros cu- digo digo comprandose hotdogs y palomitas' },
+            { id: 16, nombre: 'RudyPeluche..', desc: 'Rudypeluche...' },
+            { id: 17, nombre: 'Giro de ruleta', desc: 'Un giro para la ruleta' },
+            { id: 18, nombre: 'Matar', desc: 'Puedes matar a alguien' },
+            { id: 19, nombre: 'Mark', desc: 'Inservible' },
+            { id: 20, nombre: 'Pase de monedas', desc: 'Si tienes esto, podras obtener 1000 monedas' },
+            { id: 21, nombre: 'Pase de RudyPeluches', desc: 'Si tienes esto, podras conseguir RudyPeluches' },
+            { id: 22, nombre: 'RudyPeluche cumpleañero', desc: 'Este rudypeluche es obtenible también en tu cumpleaños, debes avisarle a CDN el creador del bot el día que cumples años, el activará la recompensa para el cumpleañero' }
+        ];
+        const i18n = {
+            es: {
+                navIni: "Inicio", navMon: "Monedas", navRdy: "RudyPeluches", navIde: "Ideas", navCrd: "Créditos", navCfg: "Configuración",
+                cardAuthTitle: "Autorización", cardAuthDesc: "Autoriza al bot para poder disfrutar de él.", btnAuth: "Autorizar",
+                cardMonedasTitle: "Monedas", cardMonedasDesc: "Administra tu balance global, realiza transferencias y revisa la tabla de posiciones.", btnSee: "Ir a ver",
+                cardRudysTitle: "RudyPeluches", cardRudysDesc: "Explora el índice completo y colecciona las 22 variantes únicas disponibles.", btnSearch: "Ir al Buscador",
+                rewardsTitle: "¡Gana Recompensas Increíbles!", rewardsDesc: "Usa los comandos interactivos del bot dentro de tu servidor de Discord para acumular Pollo Monedas, desbloquear beneficios especiales y conseguir ventajas exclusivas en la comunidad.",
+                competitiveTitle: "¡Demuestra tu Espíritu Competitivo!", competitiveDesc: "Lleva la emoción al límite: desafía a otros usuarios respondiendo preguntas a toda velocidad con el comando /trivia, organiza caóticos duelos épicos entre equipos o planea audaces estrategias para robar monedas y dominar el podio del servidor.",
+                begTitle: "¡Solicita Apoyo de la Comunidad!", begDesc: "¿Te has quedado sin fondos en tu balance general? Utiliza de forma estratégica el comando interactivo /mendigar para apelar a la buena voluntad de otros miembros del servidor, recibir donaciones directas y recuperarte económicamente.",
+                ideasPageTitle: "Ideas", ideaPlaceholder: "Escribe tu idea aquí...", btnAttachImg: "Adjuntar Imagen", btnPublish: "Publicar Idea",
+                creditsTitle: "Créditos", creditsDevs: "Programadores", creditsArtists: "Artistas", creditsSupporters: "Mayores apoyadores/Usadores del bot", creditsFooter: "Gracias por apoyar el bot :)",
+                cfgTitle: "Ajustes del Dashboard", cfgThemeTitle: "Fondo de Pantalla", cfgThemeDesc: "Cambia el esquema de color principal de los paneles.", optThemeDefault: "Oscuro Clásico (Discord)", optThemeAmoled: "Oscuro Nitrógeno (AMOLED)",
+                cfgLangTitle: "Idioma del Sistema", cfgLangDesc: "Selecciona el idioma de la interfaz del bot.",
+                saveNotice: "¡Cuidado! ¡Tienes cambios sin guardar!", btnReset: "Reiniciar", btnSave: "Guardar Cambios",
+                searchPlaceholder: "Buscar RudyPeluche por nombre o ID...", noResults: "No se encontraron resultados...",
+                btnCloseModal: "Cerrar", authModalDesc: "Por favor, autoriza al bot para poder disfrutar de todas sus funciones de economía y colecciones en tu servidor.",
+                authModalTarget: "Esperamos tener nuestro bot en 100 servidores para obtener el verificado, te agradecería mucho si lo autorizas :)",
+                authModalRedirect: "Serás redirigido de forma externa y segura a la plataforma oficial de Discord.", btnConfirmAuth: "Confirmar y Autorizar", btnCancel: "Cancelar"
+            },
+            en: {
+                navIni: "Home", navMon: "Coins", navRdy: "RudyPlushies", navIde: "Ideas", navCrd: "Credits", navCfg: "Settings",
+                cardAuthTitle: "Authorization", cardAuthDesc: "Authorize the bot to start enjoying its features.", btnAuth: "Authorize",
+                cardMonedasTitle: "Coins", cardMonedasDesc: "Manage your global balance, make transfers and check the leaderboard.", btnSee: "View",
+                cardRudysTitle: "RudyPlushies", cardRudysDesc: "Explore the complete index and collect the 22 unique available variants.", btnSearch: "Go to Search",
+                rewardsTitle: "Earn Incredible Rewards!", rewardsDesc: "Use the bot's interactive commands inside your Discord server to accumulate Pollo Coins, unlock special benefits, and gain exclusive perks in the community.",
+                competitiveTitle: "Show Your Competitive Spirit!", competitiveDesc: "Push the excitement to the limit: challenge other users by answering fast-paced questions with the /trivia command, organize chaotic epic team duels, or map out clever strategies to steal coins and dominate the server leaderboard.",
+                begTitle: "Request Community Support!", begDesc: "Run out of funds in your global balance? Strategically use the interactive /beg command to appeal to the good will of other server members, receive direct donations, and recover financially.",
+                ideasPageTitle: "Ideas", ideaPlaceholder: "Write your idea here...", btnAttachImg: "Attach Image", btnPublish: "Publish Idea",
+                creditsTitle: "Credits", creditsDevs: "Programmers", creditsArtists: "Artists", creditsSupporters: "Top Supporters/Bot Users", creditsFooter: "Thanks for supporting the bot :)",
+                cfgTitle: "Dashboard Settings", cfgThemeTitle: "Wallpaper / Theme", cfgThemeDesc: "Change the primary color scheme of the panels.", optThemeDefault: "Classic Dark (Discord)", optThemeAmoled: "Nitrogen Dark (AMOLED)",
+                cfgLangTitle: "System Language", cfgLangDesc: "Select the language of the interface text.",
+                saveNotice: "Careful! You have unsaved changes!", btnReset: "Reset", btnSave: "Save Changes",
+                searchPlaceholder: "Search RudyPlushie by name or ID...", noResults: "No results found...",
+                btnCloseModal: "Close", authModalDesc: "Please authorize the bot to enjoy all its economy and collection features on your server.",
+                authModalTarget: "We hope to get our bot on 100 servers to get verified, I would really appreciate if you authorize it :)",
+                authModalRedirect: "You will be securely redirected externally to the official Discord platform.", btnConfirmAuth: "Confirm & Authorize", btnCancel: "Cancel"
+            }
+        };
+        // --- SPLASH SCREEN ---
+        window.addEventListener('load', () => {
+            const splashLogo = document.getElementById('splashLogo');
+            const splashText = document.getElementById('splashText');
+            const splashScreen = document.getElementById('splashScreen');
+            const destination = document.getElementById('logoDestination');
+            setTimeout(() => {
+                splashLogo.classList.remove('spinning');
+                splashText.style.opacity = '0';
+                const destRect = destination.getBoundingClientRect();
+                
+                splashLogo.style.transform = 'none';
+                splashLogo.style.top = destRect.top + 'px';
+                splashLogo.style.left = destRect.left + 'px';
+                splashLogo.style.width = destRect.width + 'px';
+                splashLogo.style.height = destRect.height + 'px';
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    destination.appendChild(splashLogo);
+                    splashLogo.style.position = 'static';
+                    splashLogo.style.width = '36px';
+                    splashLogo.style.height = '36px';
+                }, 800);
+            }, 1200);
+        });
+        // --- NAVEGACIÓN ---
+        function switchPage(pageId, element) {
+            if (hasUnsavedChanges) {
+                const bar = document.getElementById('saveNoticeBar');
+                bar.classList.add('alert-danger', 'shake-animation');
+                setTimeout(() => bar.classList.remove('shake-animation'), 400);
+                return; 
+            }
+            // Validar acceso a la página de Ideas
+            if (pageId === 'ideasPage' && !localStorage.getItem('pollo_username')) {
+                document.getElementById('ideasWelcomeModal').style.display = 'flex';
+                return;
+            }
+            currentPage = pageId;
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            if(element) element.classList.add('active');
+            if (pageId === 'ideasPage') {
+                subscribeIdeasRealtime();
+                renderIdeasFeed();
+            }
+        }
+        // --- MÓDULO IDEAS (SISTEMA DE USUARIO) ---
+        function openIdeasNameModalFromWelcome() {
+            document.getElementById('ideasWelcomeModal').style.display = 'none';
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('btnCancelNameModal').style.display = 'none'; // No se puede cancelar desde welcome
+            document.getElementById('ideasNameInput').focus();
+        }
+        function openIdeasNameModal() {
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('btnCancelNameModal').style.display = 'inline-block';
+            document.getElementById('ideasNameInput').value = localStorage.getItem('pollo_username') || '';
+            document.getElementById('ideasNameInput').focus();
+        }
+        function closeIdeasNameModal() {
+            document.getElementById('ideasNameModal').style.display = 'none';
+            document.getElementById('ideasNameError').style.display = 'none';
+        }
+        function closeIdeasNameModalOutside(e) {
+            if (e.target.id === 'ideasNameModal' && localStorage.getItem('pollo_username')) {
+                closeIdeasNameModal();
+            }
+        }
+        function cancelIdeasWelcome() {
+            document.getElementById('ideasWelcomeModal').style.display = 'none';
+        }
+        function checkNameEnter(e) {
+            if(e.key === 'Enter') saveIdeasUsername();
+        }
+        function saveIdeasUsername() {
+            const inputName = document.getElementById('ideasNameInput').value.trim();
+            const errorMsg = document.getElementById('ideasNameError');
+            if (inputName.length < 2) {
+                errorMsg.innerText = "El nombre debe tener al menos 2 caracteres.";
+                errorMsg.style.display = 'block';
+                return;
+            }
+            // Validar nombre en uso
+            if (TAKEN_NAMES.includes(inputName.toLowerCase()) && inputName !== 'C̸̔͆D̵̓͊Ń̵') {
+                errorMsg.innerText = "Ese nombre ya está en uso. Elige otro.";
+                errorMsg.style.display = 'block';
+                return;
+            }
+            errorMsg.style.display = 'none';
+            localStorage.setItem('pollo_username', inputName);
+            updateTopbarUser();
+            closeIdeasNameModal();
+            // Si está parado en otra pestaña y se acaba de loguear desde el welcome, redirigir a Ideas
+            if (currentPage !== 'ideasPage') {
+                switchPage('ideasPage', document.getElementById('navIde'));
+            } else {
+                renderIdeasFeed();
+            }
+        }
+        function updateTopbarUser() {
+            const username = localStorage.getItem('pollo_username');
+            if (username) {
+                document.getElementById('topbarUser').style.display = 'flex';
+                document.getElementById('topbarUsername').innerText = username;
+                document.getElementById('topbarAvatar').innerText = username.charAt(0).toUpperCase();
+            } else {
+                document.getElementById('topbarUser').style.display = 'none';
+            }
+        }
+        // --- MÓDULO IDEAS (LÓGICA DE PUBLICACIÓN) ---
+        function normalizeIdeas(rawIdeas) {
+            if (!rawIdeas) return [];
+            if (Array.isArray(rawIdeas)) {
+                return rawIdeas
+                    .map(idea => ({
+                        ...idea,
+                        createdAt: Number(idea.createdAt || 0)
+                    }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+            return Object.entries(rawIdeas)
+                .map(([firebaseKey, idea]) => ({
+                    firebaseKey,
+                    ...idea,
+                    createdAt: Number(idea.createdAt || 0)
+                }))
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        function saveIdeasToLocal(ideas) {
+            localStorage.setItem('pollo_ideas_data', JSON.stringify(ideas));
+        }
+        function getIdeasFromLocal() {
+            return normalizeIdeas(JSON.parse(localStorage.getItem('pollo_ideas_data') || '[]'));
+        }
+        function clearIdeaForm() {
+            document.getElementById('ideaInputText').value = '';
+            document.getElementById('ideaInputImage').value = '';
+            document.getElementById('ideaImgPreview').style.display = 'none';
+            document.getElementById('ideaImgPreview').src = '';
+            currentIdeaImageBase64 = '';
+        }
+        function subscribeIdeasRealtime() {
+            if (!ideasRef || ideasListenerStarted) return;
+            ideasListenerStarted = true;
+            ideasRef.on('value', snapshot => {
+                const ideas = normalizeIdeas(snapshot.val() || {});
+                saveIdeasToLocal(ideas);
+                renderIdeasFeed(ideas);
+            }, error => {
+                console.warn('No se pudo escuchar Firebase en tiempo real. Se usará el caché local.', error);
+            });
+        }
+        function previewIdeaImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentIdeaImageBase64 = e.target.result;
+                    const preview = document.getElementById('ideaImgPreview');
+                    preview.src = currentIdeaImageBase64;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        function publishIdea() {
+            const text = document.getElementById('ideaInputText').value.trim();
+            const username = localStorage.getItem('pollo_username');
+            if (!text && !currentIdeaImageBase64) return;
+            const newIdea = {
+                author: username,
+                text: text,
+                image: currentIdeaImageBase64,
+                status: 'pending',
+                date: new Date().toLocaleDateString('es-ES'),
+                createdAt: Date.now()
+            };
+            if (ideasRef) {
+                ideasRef.push(newIdea)
+                    .then(() => {
+                        clearIdeaForm();
+                    })
+                    .catch(error => {
+                        console.warn('Error guardando en Firebase. Se usará almacenamiento local.', error);
+                        const ideas = getIdeasFromLocal();
+                        ideas.unshift({ ...newIdea, firebaseKey: `local_${Date.now()}` });
+                        saveIdeasToLocal(ideas);
+                        clearIdeaForm();
+                        renderIdeasFeed(ideas);
+                    });
+            } else {
+                const ideas = getIdeasFromLocal();
+                ideas.unshift({ ...newIdea, firebaseKey: `local_${Date.now()}` });
+                saveIdeasToLocal(ideas);
+                clearIdeaForm();
+                renderIdeasFeed(ideas);
+            }
+        }
+
+        let currentCommentIdeaKey = '';
+
+        function openCommentThread(ideaKey) {
+            const idea = getIdeaByKey(ideaKey);
+            if (!idea) return;
+            currentCommentIdeaKey = String(ideaKey);
+            document.getElementById('commentThreadTitle').innerText = `Comentarios de ${idea.author || 'publicación'}`;
+            document.getElementById('commentThreadSubtitle').innerText = 'Aquí puedes comentar sin amontonar mensajes en la publicación.';
+            document.getElementById('commentThreadInput').value = '';
+            document.getElementById('commentThreadModal').style.display = 'flex';
+            renderCommentThread(ideaKey);
+            const footer = document.getElementById('commentThreadFooter');
+            footer.innerText = currentUserName() ? `Comentar como ${currentUserName()}` : 'Inicia sesión para comentar';
+        }
+
+        function closeCommentThreadModal(event) {
+            if (event && event.target.id !== 'commentThreadModal') return;
+            document.getElementById('commentThreadModal').style.display = 'none';
+            currentCommentIdeaKey = '';
+        }
+
+        function renderCommentThread(ideaKey) {
+            const idea = getIdeaByKey(ideaKey);
+            const box = document.getElementById('commentThreadMessages');
+            if (!idea || !box) return;
+            const comments = normalizeComments(idea.comments);
+            box.innerHTML = '';
+            if (comments.length === 0) {
+                box.innerHTML = '<div class="comment-thread-empty">Todavía no hay comentarios. Sé el primero.</div>';
+                return;
+            }
+            comments.forEach(comment => {
+                const author = comment.author || 'Usuario';
+                const row = document.createElement('div');
+                row.className = 'comment-item';
+                row.innerHTML = `
+                    <div class="comment-header">
+                        <div class="comment-author">
+                            <div class="topbar-user-avatar clickable-user" style="width:24px; height:24px; font-size:12px; flex-shrink:0;" onclick="maybeOpenBanUserModal(${escapeForJs(author)}, 'comment')">${(author.charAt(0) || 'U').toUpperCase()}</div>
+                            <span class="clickable-user" onclick="maybeOpenBanUserModal(${escapeForJs(author)}, 'comment')">${escapeHtml(author)}</span>
+                        </div>
+                        <div class="comment-footer">${escapeHtml(comment.date || toPrettyDate(comment.createdAt))}</div>
+                    </div>
+                    <div class="comment-text">${enhanceCommentText(comment.text || '')}</div>
+                `;
+                box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendCommentFromThread() {
+            const ideaKey = currentCommentIdeaKey;
+            const input = document.getElementById('commentThreadInput');
+            const text = ((input && input.value) || '').trim();
+            const username = currentUserName();
+            if (!ideaKey || !username || !text) return;
+
+            const ideas = getIdeasFromLocal();
+            const idx = ideas.findIndex(idea => getIdeaKey(idea) === String(ideaKey));
+            if (idx === -1) return;
+
+            const newComment = {
+                id: Date.now(),
+                author: username,
+                text,
+                createdAt: Date.now(),
+                date: toPrettyDate(Date.now())
+            };
+
+            ideas[idx].comments = normalizeComments([...(ideas[idx].comments || []), newComment]);
+            saveIdeasToLocal(ideas);
+            if (ideasRef && ideas[idx].firebaseKey) {
+                try {
+                    await ideasRef.child(ideas[idx].firebaseKey).update({ comments: ideas[idx].comments });
+                } catch (error) {
+                    console.warn('No se pudo guardar el comentario en Firebase.', error);
+                }
+            }
+            input.value = '';
+            renderCommentThread(ideaKey);
+            renderIdeasFeed(ideas);
+        }
+
+        function renderIdeasFeed(ideasOverride = null) {
+            const container = document.getElementById('ideasFeedContainer');
+            const ideas = ideasOverride ? normalizeIdeas(ideasOverride) : getIdeasFromLocal();
+            const username = getCurrentSessionUser();
+            const isAdmin = username === ADMIN_NAME;
+            container.innerHTML = '';
+            if (ideas.length === 0) {
+                container.innerHTML = '<p style="color: #949ba4; text-align: center; margin-top: 20px;">Aún no hay ideas publicadas. ¡Sé el primero!</p>';
+                return;
+            }
+            ideas.forEach(idea => {
+                const statusMap = {
+                    pending: { text: 'Pendiente', class: 'status-pending' },
+                    approved: { text: 'Aprobada', class: 'status-approved' },
+                    rejected: { text: 'Rechazada', class: 'status-rejected' }
+                };
+                const currentStatus = statusMap[idea.status] || statusMap.pending;
+                const safeAuthor = idea.author || 'Usuario';
+                const safeText = enhanceCommentText(idea.text || '');
+                const comments = normalizeComments(idea.comments);
+                const ideaKey = getIdeaKey(idea);
+                let html = `
+                    <div class="idea-card">
+                        <div class="idea-header">
+                            <div class="idea-author">
+                                <div class="topbar-user-avatar clickable-user" style="width:28px; height:28px; font-size:14px;" onclick="maybeOpenBanUserModal(${escapeForJs(safeAuthor)}, 'idea')">${safeAuthor.charAt(0).toUpperCase()}</div>
+                                <span class="clickable-user" onclick="maybeOpenBanUserModal(${escapeForJs(safeAuthor)}, 'idea')">${escapeHtml(safeAuthor)}</span>
+                            </div>
+                            <span class="idea-status ${currentStatus.class}">${currentStatus.text}</span>
+                        </div>
+                        <div class="idea-content">${safeText}</div>
+                `;
+                if (idea.image) {
+                    html += `<img src="${idea.image}" class="idea-image" alt="Idea adjunta">`;
+                }
+                if (idea.date) {
+                    html += `<div style="color:#949ba4; font-size:12px;">${escapeHtml(idea.date)}</div>`;
+                }
+                if (isAdmin && idea.status === 'pending') {
+                    html += `
+                        <div class="admin-controls">
+                            <button class="btn-admin btn-approve" onclick="updateIdeaStatus('${idea.firebaseKey || ''}', ${idea.id || 'null'}, 'approved')">Aprobar</button>
+                            <button class="btn-admin btn-reject" onclick="updateIdeaStatus('${idea.firebaseKey || ''}', ${idea.id || 'null'}, 'rejected')">Rechazar</button>
+                        </div>
+                    `;
+                }
+                html += `
+                        <div class="idea-actions-row">
+                            <div class="comment-footer">Comentarios: ${comments.length}</div>
+                            <button class="btn btn-mini" style="width:auto; margin-top:0;" onclick="openCommentThread('${ideaKey}')">Abrir chat</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        async function confirmBanUser() {
+
+            if (!isAdminUser()) return;
+            const target = currentBanTargetName;
+            const current = currentUserName();
+            if (!target || canonicalUserKey(target) === canonicalUserKey(current)) {
+                alert('No te puedes banear a ti mismo.');
+                return;
+            }
+
+            const reason = document.getElementById('banReasonInput').value.trim() || 'Sin motivo';
+            const permanent = document.getElementById('banPermanentCheck').checked;
+            const amount = Number(document.getElementById('banDurationInput').value || 0);
+            const unit = document.getElementById('banUnitSelect').value;
+            const unitMs = unit === 'minutes' ? 60 * 1000 : unit === 'days' ? 24 * 60 * 60 * 1000 : 60 * 60 * 1000;
+            const until = permanent ? null : Date.now() + Math.max(1, amount) * unitMs;
+
+            const banRecord = {
+                username: target,
+                canonical: canonicalUserKey(target),
+                reason,
+                bannedBy: current,
+                bannedAt: Date.now(),
+                until,
+                source: currentBanTargetSource || 'ideas'
+            };
+
+            const bans = getBans().filter(b => canonicalUserKey(b.username) !== canonicalUserKey(target));
+            bans.push(banRecord);
+            saveBans(bans);
+            await reserveNameEverywhere(target);
+            await removeUserContent(target, banRecord);
+            closeBanUserModal();
+            refreshCurrentBanState();
+            renderIdeasFeed();
+        }
+
+        async function removeUserContent(username, banRecord = null) {
+            const key = canonicalUserKey(username);
+            const ideas = getIdeasFromLocal();
+            const keptIdeas = ideas.filter(idea => canonicalUserKey(idea.author) !== key);
+            keptIdeas.forEach(idea => {
+                idea.comments = normalizeComments(idea.comments).filter(comment => canonicalUserKey(comment.author) !== key);
+            });
+            saveIdeasToLocal(keptIdeas);
+            renderIdeasFeed(keptIdeas);
+
+            if (ideasRef) {
+                const tasks = [];
+                ideas.forEach(idea => {
+                    const ideaAuthorKey = canonicalUserKey(idea.author);
+                    const ideaFirebaseKey = idea.firebaseKey;
+                    if (!ideaFirebaseKey) return;
+                    if (ideaAuthorKey === key) {
+                        tasks.push(ideasRef.child(ideaFirebaseKey).remove());
+                    } else {
+                        const filteredComments = normalizeComments(idea.comments).filter(comment => canonicalUserKey(comment.author) !== key);
+                        tasks.push(ideasRef.child(ideaFirebaseKey).update({ comments: filteredComments }));
+                    }
+                });
+                try { await Promise.all(tasks); } catch (error) { console.warn('No se pudo limpiar todo en Firebase.', error); }
+            }
+        }
+
+        function attemptReturnFromBlock() {
+            const ban = findActiveBan(currentUserName());
+            if (!ban) {
+                hideBlockedState();
+                updateTopbarUser();
+            }
+        }
+
+        function enhanceCommentText(text) {
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        function getIdeaByKey(ideaKey) {
+            return getIdeasFromLocal().find(idea => getIdeaKey(idea) === String(ideaKey)) || null;
+        }
+
+        function persistIdeaUpdate(idea, patch = {}) {
+            const ideas = getIdeasFromLocal();
+            const idx = ideas.findIndex(item => getIdeaKey(item) === getIdeaKey(idea));
+            if (idx === -1) return null;
+            ideas[idx] = {
+                ...ideas[idx],
+                ...patch,
+                comments: normalizeComments((patch.comments !== undefined && patch.comments !== null ? patch.comments : ideas[idx].comments))
+            };
+            saveIdeasToLocal(ideas);
+            renderIdeasFeed(ideas);
+            return ideas[idx];
+        }
+
+        async function syncIdeaToFirebase(idea, patch = {}) {
+            if (!ideasRef || !(idea && idea.firebaseKey)) return;
+            try {
+                await ideasRef.child(idea.firebaseKey).update(patch);
+            } catch (error) {
+                console.warn('No se pudo sincronizar el cambio con Firebase.', error);
+            }
+        }
+
+        async function addCommentToIdea(ideaKey) {
+            if (isCurrentUserBanned()) return;
+            const input = document.getElementById(`commentInput_${sanitizeDomId(ideaKey)}`);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            const author = currentUserName();
+            if (!author) return;
+            const ideas = getIdeasFromLocal();
+            const idx = ideas.findIndex(idea => getIdeaKey(idea) === String(ideaKey));
+            if (idx === -1) return;
+
+            const newComment = {
+                id: Date.now(),
+                author,
+                text,
+                createdAt: Date.now(),
+                date: new Date().toLocaleDateString('es-ES')
+            };
+
+            ideas[idx].comments = normalizeComments(ideas[idx].comments);
+            ideas[idx].comments.push(newComment);
+            saveIdeasToLocal(ideas);
+            input.value = '';
+            renderIdeasFeed(ideas);
+
+            if (ideasRef && ideas[idx].firebaseKey) {
+                await syncIdeaToFirebase(ideas[idx], { comments: ideas[idx].comments });
+            }
+        }
+
+        function subscribeBansRealtime() {
+            if (!bansRef || bansListenerStarted) return;
+            bansListenerStarted = true;
+            bansRef.on('value', snapshot => {
+                const bans = [];
+                snapshot.forEach(child => bans.push({ id: child.key, ...child.val() }));
+                saveBans(bans);
+                cleanupExpiredBans();
+                refreshCurrentBanState();
+            }, error => console.warn('No se pudo escuchar bans en Firebase.', error));
+        }
+
+        function subscribeIdeasRealtime() {
+            if (!ideasRef || ideasListenerStarted) return;
+            ideasListenerStarted = true;
+            ideasRef.on('value', snapshot => {
+                const ideas = normalizeIdeas(snapshot.val() || {});
+                saveIdeasToLocal(ideas);
+                renderIdeasFeed(ideas);
+                refreshCurrentBanState();
+            }, error => {
+                console.warn('No se pudo escuchar Firebase en tiempo real. Se usará el caché local.', error);
+            });
+        }
+
+        function renderIdeaComments(idea) {
+            const comments = normalizeComments(idea.comments);
+            const ideaKey = getIdeaKey(idea);
+            const domKey = sanitizeDomId(ideaKey);
+            const canBan = isAdminUser();
+
+            const commentsHtml = comments.length
+                ? comments.map(comment => {
+                    const commenter = escapeHtml(comment.author || 'Usuario');
+                    const firstLetter = escapeHtml((comment.author || 'U').trim().charAt(0).toUpperCase() || 'U');
+                    return `
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <div class="comment-author${canBan ? ' clickable-user' : ''}" ${canBan ? `onclick="maybeOpenBanUserModal(${JSON.stringify(comment.author || '')}, 'comment')"` : ''}>
+                                    <div class="topbar-user-avatar" style="width:24px; height:24px; font-size:12px;">${firstLetter}</div>
+                                    <span>${commenter}</span>
+                                </div>
+                                <div class="comment-footer">${escapeHtml(comment.date || toPrettyDate(comment.createdAt))}</div>
+                            </div>
+                            <div class="comment-text">${enhanceCommentText(comment.text || '')}</div>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="comment-footer">Aún no hay comentarios.</div>';
+
+            return `
+                <div class="idea-comments">
+                    <div class="idea-comments-title">Comentarios</div>
+                    ${commentsHtml}
+                    <div class="comment-form">
+                        <textarea id="commentInput_${domKey}" class="comment-input" placeholder="Escribe un comentario..."></textarea>
+                        <div class="comment-actions">
+                            <span class="comment-footer">También puedes comentar en tus propias publicaciones.</span>
+                            <button class="btn btn-mini btn-mini-secondary" onclick="addCommentToIdea(${JSON.stringify(ideaKey)})">Comentar</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderIdeasFeed(ideasOverride = null) {
+            const container = document.getElementById('ideasFeedContainer');
+            const ideas = ideasOverride ? normalizeIdeas(ideasOverride) : getIdeasFromLocal();
+            const username = currentUserName();
+            const isAdmin = username === ADMIN_NAME;
+            container.innerHTML = '';
+
+            if (ideas.length === 0) {
+                container.innerHTML = '<p style="color: #949ba4; text-align: center; margin-top: 20px;">Aún no hay ideas publicadas. ¡Sé el primero!</p>';
+                return;
+            }
+
+            ideas.forEach(idea => {
+                const statusMap = {
+                    pending: { text: 'Pendiente', class: 'status-pending' },
+                    approved: { text: 'Aprobada', class: 'status-approved' },
+                    rejected: { text: 'Rechazada', class: 'status-rejected' }
+                };
+                const currentStatus = statusMap[idea.status] || statusMap.pending;
+                const safeAuthor = escapeHtml(idea.author || 'Usuario');
+                const authorLetter = escapeHtml((idea.author || 'U').trim().charAt(0).toUpperCase() || 'U');
+                const ideaKey = getIdeaKey(idea);
+                const isBannedAuthor = !!findActiveBan(idea.author || '');
+
+                let html = `
+                    <div class="idea-card" data-idea-key="${escapeHtml(ideaKey)}">
+                        <div class="idea-header">
+                            <div class="idea-author ${isAdmin ? 'clickable-user' : ''}" ${isAdmin ? `onclick="maybeOpenBanUserModal(${JSON.stringify(idea.author || '')}, 'idea')"` : ''}>
+                                <div class="topbar-user-avatar" style="width:28px; height:28px; font-size:14px;">${authorLetter}</div>
+                                <span>${safeAuthor}</span>
+                                ${isBannedAuthor ? '<span class="ban-tag">Baneado</span>' : ''}
+                            </div>
+                            <div class="idea-meta-actions">
+                                <span class="idea-status ${currentStatus.class}">${currentStatus.text}</span>
+                            </div>
+                        </div>
+                        <div class="idea-content">${enhanceCommentText(idea.text || '')}</div>
+                `;
+
+                if (idea.image) {
+                    html += `<img src="${idea.image}" class="idea-image" alt="Idea adjunta">`;
+                }
+
+                if (idea.date) {
+                    html += `<div style="color:#949ba4; font-size:12px;">${escapeHtml(idea.date)}</div>`;
+                }
+
+                if (isAdmin && idea.status === 'pending') {
+                    html += `
+                        <div class="admin-controls">
+                            <button class="btn-admin btn-approve" onclick="updateIdeaStatus(${JSON.stringify(idea.firebaseKey || idea.id || '')}, ${JSON.stringify(idea.id || '')}, 'approved')">Aprobar</button>
+                            <button class="btn-admin btn-reject" onclick="updateIdeaStatus(${JSON.stringify(idea.firebaseKey || idea.id || '')}, ${JSON.stringify(idea.id || '')}, 'rejected')">Rechazar</button>
+                        </div>
+                    `;
+                }
+
+                html += renderIdeaComments(idea);
+                html += `</div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        async function publishIdea() {
+            if (isCurrentUserBanned()) return;
+            const text = document.getElementById('ideaInputText').value.trim();
+            const username = currentUserName();
+            if ((!text && !currentIdeaImageBase64) || !username) return;
+
+            const newIdea = {
+                id: Date.now(),
+                author: username,
+                text,
+                image: currentIdeaImageBase64,
+                status: 'pending',
+                date: new Date().toLocaleDateString('es-ES'),
+                createdAt: Date.now(),
+                comments: []
+            };
+
+            if (ideasRef) {
+                try {
+                    await ideasRef.push(newIdea);
+                    clearIdeaForm();
+                } catch (error) {
+                    console.warn('Error guardando en Firebase. Se usará almacenamiento local.', error);
+                    const ideas = getIdeasFromLocal();
+                    ideas.unshift({ ...newIdea, firebaseKey: `local_${Date.now()}` });
+                    saveIdeasToLocal(ideas);
+                    clearIdeaForm();
+                    renderIdeasFeed(ideas);
+                }
+            } else {
+                const ideas = getIdeasFromLocal();
+                ideas.unshift({ ...newIdea, firebaseKey: `local_${Date.now()}` });
+                saveIdeasToLocal(ideas);
+                clearIdeaForm();
+                renderIdeasFeed(ideas);
+            }
+        }
+
+        async function updateIdeaStatus(firebaseKey, legacyId, newStatus) {
+            if (!isAdminUser()) return;
+            const ideas = getIdeasFromLocal();
+            const index = ideas.findIndex(i => getIdeaKey(i) === String(firebaseKey) || String(i.id) === String(legacyId));
+            if (index === -1) return;
+            ideas[index].status = newStatus;
+            saveIdeasToLocal(ideas);
+            renderIdeasFeed(ideas);
+            if (ideasRef && ideas[index].firebaseKey) {
+                await syncIdeaToFirebase(ideas[index], { status: newStatus });
+            }
+        }
+
+        async function saveIdeasUsername() {
+            const rawName = document.getElementById('ideasNameInput').value;
+            const inputName = rawName;
+            const errorMsg = document.getElementById('ideasNameError');
+            const current = currentUserName();
+
+            if (!inputName.trim() || inputName.trim().length < 2) {
+                errorMsg.innerText = 'El nombre debe tener al menos 2 caracteres.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (!userKeyAllowed(inputName, current)) {
+                errorMsg.innerText = 'Ese nombre ya está en uso. Elige otro.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (await remoteNameExists(inputName) && inputName !== current) {
+                errorMsg.innerText = 'Ese nombre ya está en uso. Elige otro.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const ban = findActiveBan(inputName);
+            if (ban && inputName !== current) {
+                errorMsg.innerText = 'Esta cuenta está bloqueada.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            localStorage.setItem('pollo_username', inputName);
+            await reserveNameEverywhere(inputName);
+            updateTopbarUser();
+            closeIdeasNameModal();
+            refreshCurrentBanState();
+
+            if (currentPage !== 'ideasPage') {
+                switchPage('ideasPage', document.getElementById('navIde'));
+            } else {
+                renderIdeasFeed();
+            }
+        }
+
+        function updateTopbarUser() {
+            const username = currentUserName();
+            const topbarUser = document.getElementById('topbarUser');
+            if (username && !findActiveBan(username)) {
+                topbarUser.style.display = 'flex';
+                document.getElementById('topbarUsername').innerText = username;
+                document.getElementById('topbarAvatar').innerText = (username.trim().charAt(0) || 'U').toUpperCase();
+            } else {
+                topbarUser.style.display = 'none';
+            }
+        }
+
+        function openIdeasNameModalFromWelcome() {
+            if (isCurrentUserBanned()) {
+                refreshCurrentBanState();
+                return;
+            }
+            document.getElementById('ideasWelcomeModal').style.display = 'none';
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('btnCancelNameModal').style.display = 'none';
+            document.getElementById('ideasNameInput').focus();
+        }
+
+        function openIdeasNameModal() {
+            if (isCurrentUserBanned()) {
+                refreshCurrentBanState();
+                return;
+            }
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('btnCancelNameModal').style.display = 'inline-block';
+            document.getElementById('ideasNameInput').value = currentUserName() || '';
+            document.getElementById('ideasNameInput').focus();
+        }
+
+        function switchPage(pageId, element) {
+            if (hasUnsavedChanges) {
+                const bar = document.getElementById('saveNoticeBar');
+                bar.classList.add('alert-danger', 'shake-animation');
+                setTimeout(() => bar.classList.remove('shake-animation'), 400);
+                return;
+            }
+
+            if (isCurrentUserBanned()) {
+                refreshCurrentBanState();
+                return;
+            }
+
+            if (pageId === 'ideasPage' && !currentUserName()) {
+                document.getElementById('ideasWelcomeModal').style.display = 'flex';
+                return;
+            }
+
+            currentPage = pageId;
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(pageId).classList.add('active');
+            if (element) element.classList.add('active');
+
+            if (pageId === 'ideasPage') renderIdeasFeed();
+        }
+
+        function handleBrandClick() {
+            if (!hasUnsavedChanges && !isCurrentUserBanned()) openConfirmAuthModal();
+        }
+
+        function openConfirmAuthModal() { document.getElementById('confirmAuthModal').style.display = 'flex'; }
+        function closeConfirmAuthModal() { document.getElementById('confirmAuthModal').style.display = 'none'; }
+        function executeAuthorization() {
+            closeConfirmAuthModal();
+            window.open("https://discord.com/oauth2/authorize?client_id=1463947242342846575&permissions=8&integration_type=0&scope=bot", "_blank");
+        }
+
+        
+        // --- CUENTAS / CONTRASEÑAS DE IDEAS ---
+        const IDEAS_USERS_KEY = 'pollo_ideas_accounts';
+        const CURRENT_SESSION_KEY = 'pollo_current_ideas_user';
+
+
+        function getAccounts() {
+            const raw = JSON.parse(localStorage.getItem(IDEAS_USERS_KEY) || '[]');
+            return Array.isArray(raw) ? raw : [];
+        }
+
+        function saveAccounts(accounts) {
+            localStorage.setItem(IDEAS_USERS_KEY, JSON.stringify(accounts));
+        }
+
+        function findAccount(username) {
+            const key = canonicalUserKey(username);
+            return getAccounts().find(acc => canonicalUserKey(acc.username) === key) || null;
+        }
+
+        function isPasswordValid(password) {
+            return typeof password === 'string' && password.length === 7;
+        }
+
+        function isAdminExactName(name) {
+            return String(name || '') === ADMIN_NAME;
+        }
+
+        function reservedAdminVariantsBlock(name) {
+            return false;
+        }
+
+        function isNameAvailable(name, currentName = '') {
+            const raw = String(name || '');
+            const currentRaw = String(currentName || '');
+            if (!raw) return false;
+            if (raw === currentRaw) return true;
+            const account = findAccount(raw);
+            if (account && canonicalUserKey(account.username) !== canonicalUserKey(currentRaw)) return false;
+            if (raw === ADMIN_NAME) return true;
+            const reserved = getReservedNames();
+            if (reserved.includes(canonicalUserKey(raw)) && raw !== currentRaw) return false;
+            return true;
+        }
+
+        function setCurrentSession(username) {
+            localStorage.setItem('pollo_username', username);
+            localStorage.setItem(CURRENT_SESSION_KEY, username);
+        }
+
+        function clearCurrentSession() {
+            localStorage.removeItem('pollo_username');
+            localStorage.removeItem(CURRENT_SESSION_KEY);
+        }
+
+        function getCurrentSessionUser() {
+            return localStorage.getItem('pollo_username') || localStorage.getItem(CURRENT_SESSION_KEY) || '';
+        }
+
+        function syncSessionWithAccountStore() {
+            const session = getCurrentSessionUser();
+            if (!session) {
+                clearCurrentSession();
+                return '';
+            }
+            const account = findAccount(session);
+            if (!account) {
+                clearCurrentSession();
+                return '';
+            }
+            setCurrentSession(account.username);
+            return account.username;
+        }
+
+        function removeAccountRecord(username) {
+            const key = canonicalUserKey(username);
+            const accounts = getAccounts().filter(acc => canonicalUserKey(acc.username) !== key);
+            saveAccounts(accounts);
+            reserveLocalName(username);
+        }
+
+        function closeIdeasAccountModal() {
+            const modal = document.getElementById('ideasAccountModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function closeIdeasAccountModalOutside(e) {
+            if (e.target.id === 'ideasAccountModal') closeIdeasAccountModal();
+        }
+
+        function openIdeasAccountModal() {
+            const current = getCurrentSessionUser();
+            if (!current) {
+                openIdeasNameModal();
+                return;
+            }
+            const modal = document.getElementById('ideasAccountModal');
+            document.getElementById('accountModalUsername').innerText = current;
+            modal.style.display = 'flex';
+        }
+
+        function logoutCurrentAccount() {
+            clearCurrentSession();
+            closeIdeasAccountModal();
+            updateTopbarUser();
+            refreshCurrentBanState();
+        }
+
+        async function deleteCurrentAccount() {
+            const current = getCurrentSessionUser();
+            if (!current) return;
+            if (!confirm('¿Seguro que quieres borrar tu cuenta? Esto eliminará tus publicaciones y comentarios.')) return;
+            await removeUserContent(current);
+            removeAccountRecord(current);
+            clearCurrentSession();
+            closeIdeasAccountModal();
+            updateTopbarUser();
+            renderIdeasFeed();
+            hideBlockedState();
+        }
+
+        function openIdeasNameModalFromWelcome() {
+            document.getElementById('ideasWelcomeModal').style.display = 'none';
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('ideasModalTitle').innerText = 'Crea tu cuenta';
+            document.getElementById('ideasModalDesc').innerText = 'El nombre debe ser único y la contraseña debe tener exactamente 7 caracteres.';
+            document.getElementById('btnCancelNameModal').style.display = 'none';
+            document.getElementById('ideasNameInput').focus();
+        }
+
+        function openIdeasNameModal() {
+            const current = syncSessionWithAccountStore();
+            if (current) {
+                openIdeasAccountModal();
+                return;
+            }
+            document.getElementById('ideasNameModal').style.display = 'flex';
+            document.getElementById('ideasModalTitle').innerText = 'Iniciar sesión o crear cuenta';
+            document.getElementById('ideasModalDesc').innerText = 'Usa tu nombre exacto y tu contraseña de 7 caracteres. Si el nombre existe y la contraseña coincide, iniciarás sesión. Si no existe, se creará la cuenta.';
+            document.getElementById('btnCancelNameModal').style.display = 'inline-block';
+            document.getElementById('ideasNameInput').value = '';
+            document.getElementById('ideasPasswordInput').value = '';
+            document.getElementById('ideasNameInput').focus();
+        }
+
+        function closeIdeasNameModal() {
+            document.getElementById('ideasNameModal').style.display = 'none';
+            document.getElementById('ideasNameError').style.display = 'none';
+            document.getElementById('ideasPasswordError').style.display = 'none';
+        }
+
+        function closeIdeasNameModalOutside(e) {
+            if (e.target.id === 'ideasNameModal') {
+                closeIdeasNameModal();
+            }
+        }
+
+        function checkNameEnter(e) {
+            if (e.key === 'Enter') saveIdeasUsername();
+        }
+
+        async function saveIdeasUsername() {
+            const inputName = document.getElementById('ideasNameInput').value.trim();
+            const inputPassword = document.getElementById('ideasPasswordInput').value;
+            const errorMsg = document.getElementById('ideasNameError');
+            const passwordError = document.getElementById('ideasPasswordError');
+            const current = getCurrentSessionUser();
+
+            errorMsg.style.display = 'none';
+            passwordError.style.display = 'none';
+
+            if (inputName.length < 2) {
+                errorMsg.innerText = 'El nombre debe tener al menos 2 caracteres.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (!isPasswordValid(inputPassword)) {
+                passwordError.innerText = 'La contraseña debe tener exactamente 7 caracteres.';
+                passwordError.style.display = 'block';
+                return;
+            }
+
+            if (!isNameAvailable(inputName, current) && inputName !== current) {
+                errorMsg.innerText = 'Ese nombre ya está en uso o reservado. Elige otro.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const accounts = getAccounts();
+            const existing = findAccount(inputName);
+
+            if (existing) {
+                if (existing.password !== inputPassword) {
+                    passwordError.innerText = 'Contraseña incorrecta.';
+                    passwordError.style.display = 'block';
+                    return;
+                }
+            } else {
+                accounts.push({
+                    username: inputName,
+                    password: inputPassword,
+                    createdAt: Date.now()
+                });
+                saveAccounts(accounts);
+                reserveLocalName(inputName);
+                if (ideasRef) {
+                    try {
+                        await namesRef.child(canonicalUserKey(inputName)).set({
+                            username: inputName,
+                            canonical: canonicalUserKey(inputName),
+                            createdAt: Date.now()
+                        });
+                    } catch (e) {
+                        console.warn('No se pudo guardar el nombre en Firebase.', e);
+                    }
+                }
+            }
+
+            setCurrentSession(inputName);
+            updateTopbarUser();
+            closeIdeasNameModal();
+            if (currentPage !== 'ideasPage') {
+                switchPage('ideasPage', document.getElementById('navIde'));
+            } else {
+                renderIdeasFeed();
+            }
+            refreshCurrentBanState();
+        }
+
+        function updateTopbarUser() {
+            const username = syncSessionWithAccountStore();
+            if (username) {
+                document.getElementById('topbarUser').style.display = 'flex';
+                document.getElementById('topbarUsername').innerText = username;
+                document.getElementById('topbarAvatar').innerText = username.charAt(0).toUpperCase();
+            } else {
+                document.getElementById('topbarUser').style.display = 'none';
+            }
+        }
+
+        function escapeForJs(value) {
+            return JSON.stringify(String(value === undefined || value === null ? '' : value));
+        }
+
+        function renderIdeasFeed(ideasOverride = null) {
+            const container = document.getElementById('ideasFeedContainer');
+            const ideas = ideasOverride ? normalizeIdeas(ideasOverride) : getIdeasFromLocal();
+            const username = getCurrentSessionUser();
+            const isAdmin = username === ADMIN_NAME;
+            container.innerHTML = '';
+            if (ideas.length === 0) {
+                container.innerHTML = '<p style="color: #949ba4; text-align: center; margin-top: 20px;">Aún no hay ideas publicadas. ¡Sé el primero!</p>';
+                return;
+            }
+            ideas.forEach(idea => {
+                const statusMap = {
+                    pending: { text: 'Pendiente', class: 'status-pending' },
+                    approved: { text: 'Aprobada', class: 'status-approved' },
+                    rejected: { text: 'Rechazada', class: 'status-rejected' }
+                };
+                const currentStatus = statusMap[idea.status] || statusMap.pending;
+                const safeAuthor = idea.author || 'Usuario';
+                const safeText = enhanceCommentText(idea.text || '');
+                const comments = normalizeComments(idea.comments);
+                const ideaKey = getIdeaKey(idea);
+                let html = `
+                    <div class="idea-card">
+                        <div class="idea-header">
+                            <div class="idea-author">
+                                <div class="topbar-user-avatar clickable-user" style="width:28px; height:28px; font-size:14px;" onclick="maybeOpenBanUserModal(${escapeForJs(safeAuthor)}, 'idea')">${safeAuthor.charAt(0).toUpperCase()}</div>
+                                <span class="clickable-user" onclick="maybeOpenBanUserModal(${escapeForJs(safeAuthor)}, 'idea')">${escapeHtml(safeAuthor)}</span>
+                            </div>
+                            <span class="idea-status ${currentStatus.class}">${currentStatus.text}</span>
+                        </div>
+                        <div class="idea-content">${safeText}</div>
+                `;
+                if (idea.image) {
+                    html += `<img src="${idea.image}" class="idea-image" alt="Idea adjunta">`;
+                }
+                if (idea.date) {
+                    html += `<div style="color:#949ba4; font-size:12px;">${escapeHtml(idea.date)}</div>`;
+                }
+                if (isAdmin && idea.status === 'pending') {
+                    html += `
+                        <div class="admin-controls">
+                            <button class="btn-admin btn-approve" onclick="updateIdeaStatus('${idea.firebaseKey || ''}', ${idea.id || 'null'}, 'approved')">Aprobar</button>
+                            <button class="btn-admin btn-reject" onclick="updateIdeaStatus('${idea.firebaseKey || ''}', ${idea.id || 'null'}, 'rejected')">Rechazar</button>
+                        </div>
+                    `;
+                }
+                html += `
+                        <div class="idea-comments">
+                            <div class="idea-comments-title">Comentarios (${comments.length})</div>
+                `;
+                if (comments.length === 0) {
+                    html += '<div style="color:#949ba4; font-size:12px;">Todavía no hay comentarios.</div>';
+                } else {
+                    comments.forEach(comment => {
+                        const commentAuthor = comment.author || 'Usuario';
+                        html += `
+                            <div class="comment-item">
+                                <div class="comment-header">
+                                    <div class="comment-author">
+                                        <div class="topbar-user-avatar clickable-user" style="width:24px; height:24px; font-size:12px; flex-shrink:0;" onclick="maybeOpenBanUserModal(${escapeForJs(commentAuthor)}, 'comment')">${commentAuthor.charAt(0).toUpperCase()}</div>
+                                        <span class="clickable-user" onclick="maybeOpenBanUserModal(${escapeForJs(commentAuthor)}, 'comment')">${escapeHtml(commentAuthor)}</span>
+                                    </div>
+                                    <div class="comment-footer">${escapeHtml(comment.date || toPrettyDate(comment.createdAt))}</div>
+                                </div>
+                                <div class="comment-text">${enhanceCommentText(comment.text || '')}</div>
+                            </div>
+                        `;
+                    });
+                }
+                html += `
+                            <div class="comment-form">
+                                <textarea id="commentInput_${sanitizeDomId(ideaKey)}" class="comment-input" placeholder="Escribe un comentario..."></textarea>
+                                <div class="comment-actions">
+                                    <div class="comment-footer">${username ? `Comentar como ${escapeHtml(username)}` : 'Inicia sesión para comentar'}</div>
+                                    <button class="btn btn-mini ${username ? '' : 'btn-disabled'}" ${username ? '' : 'disabled'} onclick="addCommentToIdea('${ideaKey}')">Comentar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        async function confirmBanUser() {
+            if (!isAdminUser()) return;
+            const target = currentBanTargetName;
+            const current = currentUserName();
+            if (!target || canonicalUserKey(target) === canonicalUserKey(current)) {
+                alert('No te puedes banear a ti mismo.');
+                return;
+            }
+            const reason = document.getElementById('banReasonInput').value.trim() || 'Sin motivo';
+            const permanent = document.getElementById('banPermanentCheck').checked;
+            const amount = Number(document.getElementById('banDurationInput').value || 0);
+            const unit = document.getElementById('banUnitSelect').value;
+            const unitMs = unit === 'minutes' ? 60 * 1000 : unit === 'days' ? 24 * 60 * 60 * 1000 : 60 * 60 * 1000;
+            const until = permanent ? null : Date.now() + Math.max(1, amount) * unitMs;
+            const banRecord = {
+                username: target,
+                canonical: canonicalUserKey(target),
+                reason,
+                bannedBy: current,
+                bannedAt: Date.now(),
+                until,
+                source: currentBanTargetSource || 'ideas'
+            };
+            const bans = getBans().filter(b => canonicalUserKey(b.username) !== canonicalUserKey(target));
+            bans.push(banRecord);
+            saveBans(bans);
+            await reserveNameEverywhere(target);
+            await removeUserContent(target, banRecord);
+            removeAccountRecord(target);
+            if (canonicalUserKey(currentUserName()) === canonicalUserKey(target)) clearCurrentSession();
+            closeBanUserModal();
+            refreshCurrentBanState();
+            renderIdeasFeed();
+        }
+
+        function openTopbarUserAction() {
+            openIdeasNameModal();
+        }
+
+        function openSecurityModal() {
+            document.getElementById('securityPasswordError').style.display = 'none';
+            document.getElementById('securityPasswordInput').value = '';
+            document.getElementById('securityModal').style.display = 'flex';
+        }
+
+        function closeSecurityModal(event) {
+            if (event && event.target.id !== 'securityModal') return;
+            document.getElementById('securityModal').style.display = 'none';
+        }
+
+        async function confirmSecurityWipe() {
+            const input = document.getElementById('securityPasswordInput');
+            const error = document.getElementById('securityPasswordError');
+            const password = (input.value || '').trim();
+
+            if (password !== 'cdnlolxdborrar') {
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+
+            // Limpieza total de Ideas: cuentas, sesión, nombres reservados, baneos, publicaciones y comentarios
+            localStorage.removeItem(IDEAS_USERS_KEY);
+            localStorage.removeItem(CURRENT_SESSION_KEY);
+            localStorage.removeItem('pollo_username');
+            localStorage.removeItem(RESERVED_NAMES_KEY);
+            localStorage.removeItem(BANS_KEY);
+            localStorage.removeItem('pollo_ideas_data');
+
+            const wipeTasks = [];
+            if (ideasRef) {
+                wipeTasks.push(ideasRef.remove().catch((e) => console.warn('No se pudo borrar Ideas en Firebase.', e)));
+            }
+            if (namesRef) {
+                wipeTasks.push(namesRef.remove().catch((e) => console.warn('No se pudo borrar usernames en Firebase.', e)));
+            }
+            if (bansRef) {
+                wipeTasks.push(bansRef.remove().catch((e) => console.warn('No se pudo borrar bans en Firebase.', e)));
+            }
+            await Promise.allSettled(wipeTasks);
+
+            resetIdeasAccountsOnce();
+            clearCurrentSession();
+            saveReservedNames([]);
+            ensureCoreReservedNames();
+            updateTopbarUser();
+            refreshCurrentBanState();
+            renderIdeasFeed();
+            closeSecurityModal();
+            alert('Se borraron todas las cuentas, publicaciones y comentarios de Ideas.');
+        }
+
+
+        function loadSavedSettings() {
+            const savedBg = localStorage.getItem('dashboard_bgType') || 'default';
+            const savedLang = localStorage.getItem('dashboard_lang') || 'es';
+            currentSavedBg = savedBg;
+            currentSavedLang = savedLang;
+
+            const bgSelect = document.getElementById('bgSelect');
+            const langSelect = document.getElementById('langSelect');
+            if (bgSelect) bgSelect.value = savedBg;
+            if (langSelect) langSelect.value = savedLang;
+
+            applyTheme(savedBg);
+            applyLanguage(savedLang);
+        }
+
+        function applyTheme(bgType) {
+            const main = document.getElementById('mainContent');
+            if (!main) return;
+            main.style.background = bgType === 'amoled' ? '#0b0b0c' : '#313338';
+        }
+
+        function applyLanguage(lang) {
+            const dictionary = i18n[lang] || i18n.es;
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (dictionary[key] !== undefined) {
+                    el.innerText = dictionary[key];
+                }
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            const ideaInputText = document.getElementById('ideaInputText');
+            const txtSaveNotice = document.getElementById('txtSaveNotice');
+            const txtResetBtn = document.getElementById('txtResetBtn');
+            const txtSaveBtn = document.getElementById('txtSaveBtn');
+            if (searchInput) searchInput.placeholder = dictionary.searchPlaceholder || '';
+            if (ideaInputText) ideaInputText.placeholder = dictionary.ideaPlaceholder || '';
+            if (txtSaveNotice) txtSaveNotice.innerText = dictionary.saveNotice || '';
+            if (txtResetBtn) txtResetBtn.innerText = dictionary.btnReset || '';
+            if (txtSaveBtn) txtSaveBtn.innerText = dictionary.btnSave || '';
+        }
+
+        function checkInputsForChanges() {
+            const currentInputBg = (document.getElementById('bgSelect') && document.getElementById('bgSelect').value) || 'default';
+            const currentInputLang = (document.getElementById('langSelect') && document.getElementById('langSelect').value) || 'es';
+            const bar = document.getElementById('saveNoticeBar');
+            if (!bar) return;
+
+            if (currentInputBg !== currentSavedBg || currentInputLang !== currentSavedLang) {
+                hasUnsavedChanges = true;
+                bar.classList.add('show');
+            } else {
+                hasUnsavedChanges = false;
+                bar.classList.remove('show', 'alert-danger');
+            }
+        }
+
+        function saveConfigChanges() {
+            const bgSelect = document.getElementById('bgSelect');
+            const langSelect = document.getElementById('langSelect');
+            currentSavedBg = bgSelect ? bgSelect.value : 'default';
+            currentSavedLang = langSelect ? langSelect.value : 'es';
+
+            localStorage.setItem('dashboard_bgType', currentSavedBg);
+            localStorage.setItem('dashboard_lang', currentSavedLang);
+
+            applyTheme(currentSavedBg);
+            applyLanguage(currentSavedLang);
+
+            hasUnsavedChanges = false;
+            const bar = document.getElementById('saveNoticeBar');
+            if (bar) bar.classList.remove('show', 'alert-danger');
+        }
+
+        function discardConfigChanges() {
+            const bgSelect = document.getElementById('bgSelect');
+            const langSelect = document.getElementById('langSelect');
+            if (bgSelect) bgSelect.value = currentSavedBg;
+            if (langSelect) langSelect.value = currentSavedLang;
+            hasUnsavedChanges = false;
+            const bar = document.getElementById('saveNoticeBar');
+            if (bar) bar.classList.remove('show', 'alert-danger');
+        }
+
+
+        function renderRudys(data = rudysDB) {
+            const container = document.getElementById('rudyContainer');
+            if (!container) return;
+
+            const currentLang = localStorage.getItem('dashboard_lang') || 'es';
+            const msgNoResults = (i18n[currentLang] && i18n[currentLang].noResults) || i18n.es.noResults;
+            const list = Array.isArray(data) ? data : [];
+
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `<p style="color: #949ba4; grid-column: 1 / -1; text-align: center; margin-top: 20px;">${msgNoResults}</p>`;
+                return;
+            }
+
+            list.forEach(rudy => {
+                if (!rudy || typeof rudy.id === 'undefined') return;
+                const card = document.createElement('div');
+                card.className = 'rudy-card';
+                card.onclick = () => showRudyDetails(rudy.id);
+                card.innerHTML = `
+                    <div class="rudy-info">
+                        <span class="rudy-id-badge">ID: ${escapeHtml(String(rudy.id))}</span>
+                        <h4 class="rudy-title">${escapeHtml(rudy.nombre || 'Sin nombre')}</h4>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterRudys() {
+            const input = document.getElementById('searchInput');
+            const query = (input ? input.value : '').toLowerCase().trim();
+            const filtered = rudysDB.filter(r => {
+                const name = String(r.nombre || '').toLowerCase();
+                return name.includes(query) || String(r.id) === query;
+            });
+            renderRudys(filtered);
+        }
+
+        function showRudyDetails(id) {
+            const rudy = rudysDB.find(r => r.id === id);
+            if (!rudy) return;
+            const detailId = document.getElementById('detailId');
+            const detailName = document.getElementById('detailName');
+            const detailDesc = document.getElementById('detailDesc');
+            const modal = document.getElementById('rudyDetailsModal');
+            if (detailId) detailId.innerText = 'ID: ' + rudy.id;
+            if (detailName) detailName.innerText = rudy.nombre || '';
+            if (detailDesc) detailDesc.innerText = rudy.desc || '';
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeRudyModal(event, force = false) {
+            const modal = document.getElementById('rudyDetailsModal');
+            if (!modal) return;
+            if (force || !event || event.target.id === 'rudyDetailsModal') {
+                modal.style.display = 'none';
+            }
+        }
+
+// Inicialización General
+        resetIdeasAccountsOnce();
+        ensureCoreReservedNames();
+        loadSavedSettings();
+        updateTopbarUser();
+        subscribeBansRealtime();
+        subscribeIdeasRealtime();
+        refreshCurrentBanState();
+        renderRudys(rudysDB);
+        renderIdeasFeed();
+    </script>
+</body>
+</html>
